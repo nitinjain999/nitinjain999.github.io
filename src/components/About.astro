@@ -3,7 +3,6 @@ const facts = [
   { label: 'Experience', value: '15+ years' },
   { label: 'AWS', value: '40+ accounts in one organisation' },
   { label: 'Based in', value: 'Stockholm, Sweden' },
-  { label: 'Company', value: 'Co-founder, Favia IT Solutions AB' },
 ];
 
 // Each badge links to its public Credly page.
@@ -40,17 +39,16 @@ const badges = [
   },
 ];
 ---
-<section id="about" class="section">
-  <div class="wrap">
-    <p class="eyebrow mb-3">About</p>
-    <h2 class="section-title mb-12">How I got here</h2>
+<section id="about" class="section" aria-labelledby="about-title">
+  <div class="wrap section-grid">
+    <header class="section-head">
+      <h2 id="about-title" class="section-title">How I got here</h2>
+      <p class="section-lede">15+ years in telecom and cloud, from India to Stockholm.</p>
+    </header>
 
-    <div class="grid gap-12 lg:grid-cols-[minmax(0,1fr)_20rem] items-start">
-      <div class="flex flex-col sm:flex-row gap-8 items-start">
-        <img src="/assets/photos/avatar.webp" alt="Nitin Jain"
-             width="160" height="160" loading="lazy"
-             class="w-32 h-32 sm:w-36 sm:h-36 rounded-full border border-white/10 object-cover flex-shrink-0" />
-        <div class="space-y-4 text-white/70 leading-relaxed text-[15px] md:text-base max-w-2xl">
+    <div class="section-body">
+      <div class="max-w-[68ch]">
+        <div class="space-y-5 text-base leading-[1.7] text-[var(--text-2)]">
           <p>
             I started out in IPTV in India in 2008, at Smart Digivision and then as an IPTV
             operations team lead at Alcatel-Lucent. In 2012 I joined Ericsson and stayed seven
@@ -65,40 +63,38 @@ const badges = [
             bills and handling their P1 and P2 incidents.
           </p>
           <p>
-            In 2023 I co-founded Favia IT Solutions AB. These days I build and run the cloud platform
-            that hundreds of engineers ship on every day, on EKS with Flux CD and Terraform. I keep Git
-            as the source of truth and automate whatever still gets done by hand.
+            Since 2023 I've been building and running the cloud platform that hundreds of engineers
+            ship on every day, on EKS with Flux CD and Terraform. I keep Git as the source of truth and
+            automate whatever still gets done by hand.
           </p>
         </div>
+
+        <dl class="meta mt-10 border-y border-[var(--hairline)] py-5">
+          {facts.map((f) => (
+            <>
+              <dt>{f.label}</dt>
+              <dd>{f.value}</dd>
+            </>
+          ))}
+        </dl>
       </div>
 
-      <dl class="card p-6">
-        {facts.map((f) => (
-          <div class="py-3 first:pt-0 last:pb-0 border-b border-white/[0.06] last:border-b-0">
-            <dt class="font-mono text-[11px] uppercase tracking-[0.14em] text-white/45">{f.label}</dt>
-            <dd class="mt-1 text-white">{f.value}</dd>
-          </div>
-        ))}
-      </dl>
-    </div>
-
-    <div class="mt-16 pt-10 border-t border-white/[0.06]">
-      <h3 class="text-white font-semibold">Certifications</h3>
-      <p class="text-sm text-white/50 mt-1">Click a badge to check it on Credly.</p>
-      <ul class="mt-8 flex flex-wrap gap-6 md:gap-10">
-        {badges.map((b) => (
-          <li>
-            <a href={b.href} target="_blank" rel="noopener noreferrer"
-               class="flex flex-col items-center gap-3 w-[104px] opacity-90 hover:opacity-100 transition-opacity">
-              <span class="w-[80px] h-[80px] flex items-center justify-center">
-                <img src={b.img} alt={b.alt} width="80" height="80" loading="lazy"
-                     class="w-full h-full object-contain" />
-              </span>
-              <span class="text-[11px] font-mono text-white/60 text-center leading-snug">{b.label}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
+      <div class="mt-12">
+        <h3 class="text-lg font-semibold text-[var(--text)]">Certifications</h3>
+        <p class="mt-1 text-[0.95rem] text-[var(--text-3)]">Click a badge to check it on Credly.</p>
+        <ul class="mt-6 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-x-4 gap-y-8">
+          {badges.map((b) => (
+            <li>
+              <a href={b.href} target="_blank" rel="noopener noreferrer"
+                 class="group flex h-full flex-col items-start gap-3">
+                <img src={b.img} alt={b.alt} width="64" height="64" loading="lazy"
+                     class="w-16 h-16 object-contain" />
+                <span class="text-[0.85rem] leading-snug text-[var(--text-3)] underline decoration-[var(--hairline)] underline-offset-[3px] transition-colors duration-150 group-hover:text-[var(--text)] group-hover:decoration-[var(--cyan)]">{b.label}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   </div>
 </section>

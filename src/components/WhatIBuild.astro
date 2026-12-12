@@ -1,7 +1,10 @@
 ---
 // Groups and items as given by Nitin (2026-12-12). A line with a label reads "Label: items".
+// Rendered as a spec sheet: one row per group. `muted` rows (FinOps, earlier tools) sit last.
 type Line = { label?: string; items: string[] };
-const groups: { title: string; lines: Line[] }[] = [
+type Group = { title: string; lines: Line[]; muted?: boolean };
+
+const groups: Group[] = [
   {
     title: 'Cloud and landing zones',
     lines: [
@@ -43,38 +46,53 @@ const groups: { title: string; lines: Line[] }[] = [
     title: 'Languages',
     lines: [{ items: ['Python', 'Bash', 'HCL'] }],
   },
+  {
+    title: 'FinOps',
+    muted: true,
+    lines: [{ items: ['Cost visibility and rightsizing built into the platform'] }],
+  },
+  {
+    title: 'Earlier experience',
+    muted: true,
+    lines: [{ items: ['OpenShift', 'Argo CD', 'Gatekeeper'] }],
+  },
 ];
 ---
-<section id="build" class="section">
-  <div class="wrap">
-    <p class="eyebrow mb-3">What I do</p>
-    <h2 class="section-title mb-12">What I work with</h2>
+<section id="build" class="section" aria-labelledby="build-title">
+  <div class="wrap section-grid">
+    <header class="section-head">
+      <h2 id="build-title" class="section-title">What I work with</h2>
+      <p class="section-lede">The tools and services I use to build and run cloud platforms.</p>
+    </header>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      {groups.map((g) => (
-        <div class="card p-6">
-          <h3 class="font-mono text-xs uppercase tracking-[0.12em] text-cyan mb-4">{g.title}</h3>
-          <ul class="space-y-2 text-sm leading-relaxed">
-            {g.lines.map((l) => (
-              <li>
-                {l.label ? (
-                  <>
-                    <span class="text-white">{l.label}:</span>{' '}
-                    <span class="text-white/60">{l.items.join(', ')}</span>
-                  </>
-                ) : (
-                  <span class="text-white/85">{l.items.join(', ')}</span>
-                )}
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
-    </div>
-
-    <div class="mt-8 space-y-1 text-sm text-white/50">
-      <p>FinOps: cost visibility and rightsizing built into the platform.</p>
-      <p>Earlier experience: OpenShift, Argo CD, Gatekeeper.</p>
+    <div class="section-body">
+      <dl class="border-y border-(--hairline) divide-y divide-(--hairline)">
+        {groups.map((g) => (
+          <div class="grid gap-1 py-5 md:grid-cols-[11rem_minmax(0,1fr)] md:gap-x-8">
+            <dt class:list={['spec-key font-semibold', g.muted ? 'text-(--text-3)' : 'text-(--text)']}>
+              {g.title}
+            </dt>
+            <dd class="spec-val m-0">
+              <ul class="space-y-1">
+                {g.lines.map((l) => (
+                  <li>
+                    {l.label && (
+                      <>
+                        <span class={g.muted ? 'text-(--text-3)' : 'text-(--text)'}>{l.label}:</span>{' '}
+                      </>
+                    )}
+                    <span class={g.muted ? 'text-(--text-3)' : 'text-(--text-2)'}>{l.items.join(', ')}</span>
+                  </li>
+                ))}
+              </ul>
+            </dd>
+          </div>
+        ))}
+      </dl>
     </div>
   </div>
 </section>
+
+<style>
+  .spec-key, .spec-val { font-size: 0.95rem; line-height: 1.6; }
+</style>

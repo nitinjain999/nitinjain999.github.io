@@ -29,37 +29,40 @@ const topics = [
   },
 ];
 ---
-<section id="human" class="section">
-  <div class="wrap">
-    <p class="eyebrow mb-3">Life</p>
-    <h2 class="section-title mb-4">Outside work</h2>
-    <p class="section-lede mb-10">A few photos from my travels, and what I do when I'm away from a keyboard.</p>
+<section id="human" class="section" aria-labelledby="human-title">
+  <div class="wrap section-grid">
+    <header class="section-head">
+      <h2 id="human-title" class="section-title">Outside work</h2>
+      <p class="section-lede">A few photos from my travels, and what I do when I'm away from a keyboard.</p>
+    </header>
 
-    <!-- Photo wall: tight mosaic, captions always visible so they work on touch screens -->
-    <div class="grid grid-cols-4 md:grid-cols-8 mb-12 rounded-xl overflow-hidden">
-      {photos.map((photo) => (
-        <figure class="relative overflow-hidden aspect-square m-0">
-          <picture>
-            <source srcset={`/assets/photos/${photo.src}.webp`} type="image/webp" />
-            <img src={`/assets/photos/${photo.src}.jpg`} alt={photo.alt}
-                 loading="lazy" width="200" height="200"
-                 class="w-full h-full object-cover" />
-          </picture>
-          <figcaption class="absolute inset-x-0 bottom-0 bg-black/65 px-1.5 py-1 text-[11px] leading-tight text-white/90">
-            {photo.caption}
-          </figcaption>
-        </figure>
-      ))}
-    </div>
+    <div class="section-body">
+      <!-- Photo grid: captions always visible so they work on touch screens -->
+      <ul class="grid grid-cols-2 sm:grid-cols-4 gap-x-3 gap-y-5" aria-label="Travel photos">
+        {photos.map((photo) => (
+          <li>
+            <figure class="m-0">
+              <picture>
+                <source srcset={`/assets/photos/${photo.src}.webp`} type="image/webp" />
+                <img src={`/assets/photos/${photo.src}.jpg`} alt={photo.alt}
+                     loading="lazy" width="200" height="200"
+                     class="block w-full h-auto aspect-square object-cover rounded-md border border-[color:var(--hairline)]" />
+              </picture>
+              <figcaption class="mt-2 text-sm text-[color:var(--text-3)]">{photo.caption}</figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
 
-    <!-- Four things I care about outside work -->
-    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      {topics.map((t) => (
-        <div class="card p-6">
-          <h3 class="text-white font-semibold text-base mb-2 tracking-tight">{t.title}</h3>
-          <p class="text-white/65 text-sm leading-relaxed">{t.text}</p>
-        </div>
-      ))}
+      <!-- Four things I care about outside work -->
+      <div class="grid sm:grid-cols-2 gap-x-10 mt-14">
+        {topics.map((t) => (
+          <div class="py-5 border-t border-[color:var(--hairline)]">
+            <h3 class="font-semibold text-[1.0625rem] tracking-tight">{t.title}</h3>
+            <p class="text-[color:var(--text-2)] text-[0.95rem] leading-relaxed mt-1.5">{t.text}</p>
+          </div>
+        ))}
+      </div>
     </div>
   </div>
 </section>

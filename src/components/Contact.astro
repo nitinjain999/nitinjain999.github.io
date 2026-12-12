@@ -1,85 +1,111 @@
 ---
-const fieldClass = 'w-full bg-white/[0.04] border border-white/12 rounded-lg px-4 py-3 text-sm text-white placeholder-white/30 focus:outline-none focus:border-cyan/50 transition-colors';
-const labelClass = 'block text-sm text-white/70 mb-2';
+const fieldClass = 'w-full bg-[color:var(--bg)] border border-[color:var(--hairline)] rounded-md px-4 py-3 text-[0.95rem] text-[color:var(--text)] placeholder:text-[color:var(--text-3)] focus:border-cyan transition-colors';
+const labelClass = 'block text-sm font-medium mb-2';
+const footLink = 'underline decoration-[color:var(--hairline)] underline-offset-4 hover:text-cyan hover:decoration-cyan transition-colors';
 ---
-<section id="contact" class="section">
-  <div class="max-w-3xl mx-auto">
-    <p class="eyebrow mb-3">Contact</p>
-    <h2 class="section-title mb-5">Get in touch</h2>
-    <div class="space-y-4 text-white/70 leading-relaxed mb-10">
-      <p>
-        I'm open to new projects. I can help with EKS, Terraform, GitOps, security guardrails
-        and AWS landing zones, or review a platform you already run and tell you what I'd
-        change.
-      </p>
-      <p>
-        Write a few lines about your setup and the problem. I read every message and reply
-        myself. If you're hiring, the same form works, or you can find me on
-        <a href="https://www.linkedin.com/in/nitinjain999/" target="_blank" rel="noopener" class="link">LinkedIn</a>.
-      </p>
-    </div>
-
-    <div class="card p-6 md:p-10">
-      <!-- Contact form, sent through Web3Forms -->
-      <form id="contact-form"
-            action="https://api.web3forms.com/submit"
-            method="POST"
-            class="space-y-5 text-left">
-
-        <input type="hidden" name="access_key" value="ca1827cc-b7b0-45cd-9177-e53cb4042c5a" />
-        <input type="hidden" name="subject" value="New message from nitinjain999.github.io" />
-        <input type="checkbox" name="botcheck" class="hidden" style="display:none;" />
-
-        <div class="grid sm:grid-cols-2 gap-5">
-          <div>
-            <label for="contact-name" class={labelClass}>Name</label>
-            <input id="contact-name" type="text" name="name" required
-                   placeholder="Your name"
-                   class={fieldClass} />
-          </div>
-          <div>
-            <label for="contact-email" class={labelClass}>Email</label>
-            <input id="contact-email" type="email" name="email" required
-                   placeholder="you@company.com"
-                   class={fieldClass} />
-          </div>
+<section id="contact" class="section" aria-labelledby="contact-title">
+  <div class="wrap">
+    <div class="section-grid">
+      <header class="section-head">
+        <h2 id="contact-title" class="section-title">Get in touch</h2>
+        <div class="section-lede space-y-4">
+          <p>
+            I'm open to new projects. I can help with EKS, Terraform, GitOps, security guardrails
+            and AWS landing zones, or review a platform you already run and tell you what I'd
+            change.
+          </p>
+          <p>
+            Write a few lines about your setup and the problem. I read every message and reply
+            myself. If you're hiring, the same form works, or you can find me on
+            <a href="https://www.linkedin.com/in/nitinjain999/" target="_blank" rel="noopener" class="link">LinkedIn</a>.
+          </p>
         </div>
+      </header>
 
-        <div>
-          <label for="contact-subject" class={labelClass}>What's it about?</label>
-          <input id="contact-subject" type="text" name="topic"
-                 placeholder="For example, an EKS upgrade or a platform review"
-                 class={fieldClass} />
+      <div class="section-body">
+        <h3 class="text-[1.0625rem] font-semibold tracking-tight mb-4">Reach me directly</h3>
+        <dl class="meta">
+          <dt>Email</dt>
+          <dd><a href="mailto:nitin.solna@gmail.com" class="link">nitin.solna@gmail.com</a></dd>
+          <dt>WhatsApp</dt>
+          <dd><a href="https://wa.me/46730787990" target="_blank" rel="noopener noreferrer" class="link">+46 730 787 990</a></dd>
+          <dt>LinkedIn</dt>
+          <dd><a href="https://www.linkedin.com/in/nitinjain999/" target="_blank" rel="noopener noreferrer" class="link">linkedin.com/in/nitinjain999</a></dd>
+          <dt>GitHub</dt>
+          <dd><a href="https://github.com/nitinjain999" target="_blank" rel="noopener noreferrer" class="link">github.com/nitinjain999</a></dd>
+          <dt>Phone</dt>
+          <dd><a href="tel:+46730787990" class="link">+46 730 787 990</a></dd>
+        </dl>
+
+        <h3 class="text-[1.0625rem] font-semibold tracking-tight mt-12 mb-4">Send a message</h3>
+        <div class="card p-6 md:p-8">
+          <!-- Contact form, sent through Web3Forms -->
+          <form id="contact-form"
+                action="https://api.web3forms.com/submit"
+                method="POST"
+                class="space-y-5 text-left">
+
+            <input type="hidden" name="access_key" value="ca1827cc-b7b0-45cd-9177-e53cb4042c5a" />
+            <input type="hidden" name="subject" value="New message from nitinjain999.github.io" />
+            <input type="checkbox" name="botcheck" class="hidden" style="display:none;" />
+
+            <div class="grid sm:grid-cols-2 gap-5">
+              <div>
+                <label for="contact-name" class={labelClass}>Name</label>
+                <input id="contact-name" type="text" name="name" required
+                       placeholder="Your name"
+                       class={fieldClass} />
+              </div>
+              <div>
+                <label for="contact-email" class={labelClass}>Email</label>
+                <input id="contact-email" type="email" name="email" required
+                       placeholder="you@company.com"
+                       class={fieldClass} />
+              </div>
+            </div>
+
+            <div>
+              <label for="contact-subject" class={labelClass}>What's it about?</label>
+              <input id="contact-subject" type="text" name="topic"
+                     placeholder="For example, an EKS upgrade or a platform review"
+                     class={fieldClass} />
+            </div>
+
+            <div>
+              <label for="contact-message" class={labelClass}>Message</label>
+              <textarea id="contact-message" name="message" required rows="5"
+                        placeholder="Your setup, the problem, and anything you've already tried"
+                        class={`${fieldClass} resize-y`}></textarea>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center gap-4 pt-1">
+              <button type="submit" id="contact-submit"
+                      class="btn btn-primary w-full sm:w-auto disabled:opacity-50 disabled:cursor-not-allowed">
+                <span id="submit-label">Send message</span>
+              </button>
+              <p id="form-status" class="text-sm" role="status" aria-live="polite"></p>
+            </div>
+          </form>
         </div>
-
-        <div>
-          <label for="contact-message" class={labelClass}>Message</label>
-          <textarea id="contact-message" name="message" required rows="5"
-                    placeholder="Your setup, the problem, and anything you've already tried"
-                    class={`${fieldClass} resize-y`}></textarea>
-        </div>
-
-        <div class="flex flex-col sm:flex-row sm:items-center gap-4 pt-1">
-          <button type="submit" id="contact-submit"
-                  class="btn btn-primary w-full sm:w-auto disabled:opacity-50 disabled:cursor-not-allowed">
-            <span id="submit-label">Send message</span>
-            <svg id="submit-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </button>
-          <p id="form-status" class="text-sm" role="status" aria-live="polite"></p>
-        </div>
-      </form>
-    </div>
-
-    <div class="mt-14 pt-8 border-t border-white/8 flex flex-col md:flex-row justify-between items-center gap-4 text-white/45 text-xs font-mono">
-      <div class="flex flex-wrap gap-x-5 gap-y-2 justify-center md:justify-start items-center">
-        <span>Stockholm, Sweden</span>
-        <a href="mailto:nitin.solna@gmail.com" class="hover:text-cyan transition-colors">nitin.solna@gmail.com</a>
-        <a href="tel:+46730787990"             class="hover:text-cyan transition-colors">+46 730 787 990</a>
-        <a href="https://github.com/nitinjain999" target="_blank" rel="noopener" class="hover:text-cyan transition-colors">GitHub</a>
-        <a href="https://www.linkedin.com/in/nitinjain999/" target="_blank" rel="noopener" class="hover:text-cyan transition-colors">LinkedIn</a>
       </div>
-      <span class="flex-shrink-0">© 2026 Nitin Jain</span>
     </div>
+
+    <footer class="mt-20 pt-8 border-t border-[color:var(--hairline)] text-sm text-[color:var(--text-3)] space-y-3">
+      <ul class="flex flex-wrap gap-x-6 gap-y-2">
+        <li>Stockholm, Sweden</li>
+        <li><a href="mailto:nitin.solna@gmail.com" class={footLink}>nitin.solna@gmail.com</a></li>
+        <li><a href="tel:+46730787990" class={footLink}>+46 730 787 990</a></li>
+        <li><a href="https://github.com/nitinjain999" target="_blank" rel="noopener" class={footLink}>GitHub</a></li>
+        <li><a href="https://www.linkedin.com/in/nitinjain999/" target="_blank" rel="noopener" class={footLink}>LinkedIn</a></li>
+      </ul>
+      <div class="flex flex-col md:flex-row md:justify-between gap-x-6 gap-y-2">
+        <p>
+          Built with Astro and deployed to GitHub Pages by GitHub Actions.
+          <a href="https://github.com/nitinjain999/nitinjain999.github.io" target="_blank" rel="noopener noreferrer" class={footLink}>Source on GitHub</a>.
+        </p>
+        <p class="flex-shrink-0">© 2026 Nitin Jain</p>
+      </div>
+    </footer>
   </div>
 </section>
 

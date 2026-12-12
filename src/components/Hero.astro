@@ -1,6 +1,7 @@
 ---
 import fs from 'node:fs';
 import path from 'node:path';
+import SystemMap from './SystemMap.astro';
 
 // Show "Download CV" only once a real CV is in place; until then, link to LinkedIn.
 const cvPath = path.join(process.cwd(), 'public/assets/nitin-jain-cv.pdf');
@@ -18,44 +19,38 @@ const stack = [
   'Claude Code/MCP',
 ];
 ---
-<section id="hero" class="px-6 md:px-8 pt-28 pb-16 md:pt-40 md:pb-24">
-  <div class="wrap flex flex-col md:flex-row md:items-center gap-8 md:gap-14">
+<section id="hero" aria-labelledby="hero-title"
+         class="px-6 md:px-8 pt-28 pb-16 md:pt-32 md:pb-20 lg:pt-32 lg:pb-12 border-b border-[var(--hairline)]">
+  <div class="wrap grid gap-12 lg:grid-cols-12 lg:gap-12 lg:items-center">
 
-    <img
-      src="/assets/photos/avatar.webp"
-      alt="Portrait of Nitin Jain"
-      width="460"
-      height="460"
-      fetchpriority="high"
-      decoding="async"
-      class="w-28 h-28 md:w-52 md:h-52 lg:w-60 lg:h-60 shrink-0 rounded-full object-cover border border-white/10"
-    />
+    <!-- Left: who I am, what I do, how to reach me -->
+    <div class="lg:col-span-5">
+      <div class="flex items-center gap-4">
+        <img
+          src="/assets/photos/avatar.webp"
+          alt="Portrait of Nitin Jain"
+          width="80"
+          height="80"
+          fetchpriority="high"
+          decoding="async"
+          class="w-[72px] h-[72px] lg:w-[80px] lg:h-[80px] shrink-0 rounded-full object-cover border border-[var(--hairline)]"
+        />
+        <p class="flex items-center gap-2.5 text-[0.9rem] text-[var(--text-3)]">
+          <span class="status-dot shrink-0" aria-hidden="true"></span>
+          Stockholm, open to new projects
+        </p>
+      </div>
 
-    <div class="max-w-2xl">
-      <h1 class="font-bold tracking-tight text-white leading-[1.05]"
-          style="font-size:clamp(2.6rem,6vw,4.25rem);">
-        Nitin Jain
-      </h1>
+      <h1 id="hero-title" class="display mt-7">Nitin Jain</h1>
 
-      <p class="mt-4 text-lg md:text-xl font-medium text-white/80">
-        Principal Platform Engineer · Co-founder, Favia IT
+      <p class="mt-4 text-lg md:text-xl font-medium text-[var(--text)]">
+        Principal Platform Engineer
       </p>
 
-      <p class="mt-6 text-base md:text-lg leading-relaxed text-white/65">
+      <p class="mt-5 max-w-[36rem] text-base leading-[1.7] text-[var(--text-2)]">
         I build and run the cloud platform that hundreds of engineers ship on every day.
         Most days that means EKS, Flux and Terraform, and the OPA and Kyverno guardrails around them.
       </p>
-
-      <p class="mt-6 inline-flex items-center gap-2 font-mono text-xs text-white/50">
-        <span class="w-1.5 h-1.5 rounded-full bg-cyan" aria-hidden="true"></span>
-        Stockholm, Sweden · open to new projects
-      </p>
-
-      <ul class="mt-6 flex flex-wrap gap-2" aria-label="Tools I work with">
-        {stack.map((t) => (
-          <li class="tag">{t}</li>
-        ))}
-      </ul>
 
       <div class="mt-8 flex flex-wrap gap-3">
         <a href="#contact" class="btn btn-primary">Get in touch</a>
@@ -66,7 +61,19 @@ const stack = [
              class="btn btn-ghost">LinkedIn</a>
         )}
       </div>
+
+      <ul class="mt-8 flex flex-wrap gap-2" aria-label="Tools I work with">
+        {stack.map((t) => (
+          <li class="tag">{t}</li>
+        ))}
+      </ul>
+    </div>
+
+    <!-- Right (below the intro on mobile): the platform map -->
+    <div class="lg:col-span-7 min-w-0">
+      <SystemMap />
     </div>
 
   </div>
 </section>
+

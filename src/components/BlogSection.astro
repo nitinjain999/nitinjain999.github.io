@@ -4,6 +4,13 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft))
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
   .slice(0, 6);
 
+// Two columns of cards. With an odd number of posts the newest one spans both columns,
+// so the grid never ends on a gap.
+const featureNewest = posts.length % 2 === 1;
+
+const formatDate = (d: Date) =>
+  d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+
 // Short lessons, taken from the positions in the repo README.
 const fieldNotes = [
   {
@@ -32,57 +39,77 @@ const fieldNotes = [
   },
 ];
 ---
-<section id="blog" class="section">
-  <div class="wrap">
-    <p class="eyebrow mb-3">Writing</p>
-    <h2 class="section-title mb-4">From the trenches</h2>
-    <p class="section-lede mb-10">
-      I write longer posts about platform work, with the config and my reasoning for it.
-    </p>
+<section id="blog" class="section" aria-labelledby="blog-title">
+  <div class="wrap section-grid">
+    <header class="section-head">
+      <h2 id="blog-title" class="section-title">From the trenches</h2>
+      <p class="section-lede">
+        I write longer posts about platform work, with the config and my reasoning for it.
+      </p>
+    </header>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-8">
-      {posts.map((post) => (
-        <a href={`/blog/${post.id}`} class="card group flex flex-col overflow-hidden">
-          {post.data.image && (
-            <img src={post.data.image} alt={post.data.imageAlt ?? ''}
-                 loading="lazy" width="640" height="360"
-                 class="w-full h-auto aspect-[16/9] object-contain bg-[#0b0b14] rounded-t-[12px] border-b border-white/8" />
-          )}
-          <div class="flex flex-col flex-1 p-6">
-            <div class="flex flex-wrap gap-1.5 mb-4">
-              {post.data.tags.slice(0, 3).map(tag => (
-                <span class="tag">{tag}</span>
-              ))}
-              {post.data.tags.length > 3 && (
-                <span class="font-mono text-[0.72rem] px-2.5 py-[0.2rem] rounded-full border border-white/15 text-white/45">+{post.data.tags.length - 3}</span>
+    <div class="section-body">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+        {posts.map((post, i) => {
+          const featured = i === 0 && featureNewest;
+          const sideBySide = featured && Boolean(post.data.image);
+          return (
+            <a href={`/blog/${post.id}`}
+               class:list={[
+                 'card group overflow-hidden flex flex-col',
+                 featured && 'sm:col-span-2',
+                 sideBySide && 'md:grid md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]',
+               ]}>
+              {post.data.image && (
+                <div class:list={[
+                  'bg-[#0b0b14] border-b border-[color:var(--hairline)]',
+                  sideBySide && 'md:border-b-0 md:border-r md:flex md:items-center',
+                ]}>
+                  <img src={post.data.image} alt={post.data.imageAlt ?? ''}
+                       loading="lazy" width="1200" height="675"
+                       class="block w-full h-auto aspect-[16/9] object-contain" />
+                </div>
               )}
+              <div class:list={['flex flex-col flex-1', featured ? 'p-6 md:p-7' : 'p-6']}>
+                <h3 class:list={[
+                  'font-semibold leading-snug tracking-tight group-hover:text-cyan transition-colors',
+                  featured ? 'text-xl md:text-[1.4rem]' : 'text-[1.0625rem]',
+                ]}>
+                  {post.data.title}
+                </h3>
+                <p class="text-[color:var(--text-2)] text-[0.95rem] leading-relaxed mt-3 line-clamp-3">{post.data.description}</p>
+                <div class="mt-auto pt-5">
+                  <p class="flex flex-wrap gap-x-4 gap-y-1 text-sm text-[color:var(--text-3)]">
+                    <time datetime={post.data.date.toISOString().slice(0, 10)}>{formatDate(post.data.date)}</time>
+                    {post.data.tags.length > 0 && <span>{post.data.tags.slice(0, 2).join(', ')}</span>}
+                  </p>
+                  <span class="inline-block mt-3 text-sm font-medium text-cyan underline decoration-cyan/45 underline-offset-[3px] group-hover:decoration-cyan">
+                    Read the post
+                  </span>
+                </div>
+              </div>
+            </a>
+          );
+        })}
+      </div>
+
+      <a href="/blog" class="link inline-block mt-8 text-[0.95rem] font-medium">View all posts</a>
+
+      <!-- Field notes: short rules, in no particular order -->
+      <div class="mt-16 pt-12 border-t border-[color:var(--hairline)]">
+        <h3 class="text-xl font-semibold tracking-tight mb-2">Field notes</h3>
+        <p class="text-[color:var(--text-2)] leading-relaxed mb-8 max-w-[68ch]">
+          Rules I stick to on the platforms I build and run.
+        </p>
+        <dl class="grid sm:grid-cols-2 gap-x-10">
+          {fieldNotes.map((note) => (
+            <div class="py-5 border-t border-[color:var(--hairline)]">
+              <dt class="font-semibold">{note.label}</dt>
+              <dd class="text-[color:var(--text-2)] text-[0.95rem] leading-relaxed mt-1.5">{note.text}</dd>
             </div>
-            <h3 class="font-semibold text-white text-base leading-snug mb-3 group-hover:text-cyan transition-colors line-clamp-2">{post.data.title}</h3>
-            <p class="text-white/60 text-sm leading-relaxed mb-5 line-clamp-3">{post.data.description}</p>
-            <p class="text-xs text-white/40 font-mono mt-auto">
-              {post.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
-            </p>
-          </div>
-        </a>
-      ))}
+          ))}
+        </dl>
+      </div>
     </div>
-
-    <a href="/blog" class="link inline-flex items-center gap-2 text-sm font-medium">
-      View all posts
-      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </a>
-
-    <h3 class="text-lg font-semibold text-white mt-16 mb-2">Field notes</h3>
-    <p class="text-white/60 leading-relaxed mb-6 max-w-2xl">
-      Rules I stick to on the platforms I build and run.
-    </p>
-    <ul class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-      {fieldNotes.map((note) => (
-        <li class="card p-5">
-          <p class="font-mono text-xs text-cyan mb-2">{note.label}</p>
-          <p class="text-white/70 text-sm leading-relaxed">{note.text}</p>
-        </li>
-      ))}
-    </ul>
   </div>
 </section>
