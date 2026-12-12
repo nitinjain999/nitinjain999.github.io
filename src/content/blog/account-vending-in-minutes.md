@@ -1,28 +1,28 @@
 ---
 title: "Account vending in minutes"
 date: 2026-12-12
-description: "How a Terraform landing zone for a 40+ account AWS organisation turns a pull request into a new, baselined account: the OU layout, the vending pipeline, the baseline, the SCPs and what goes wrong."
-tags: ["AWS", "Terraform", "Landing zones", "Organizations", "Control Tower", "SCPs"]
+description: "How our own Terraform modules turn a pull request into a new, baselined account in a 40+ account AWS organisation."
+tags: ["AWS", "Terraform", "Landing zones", "Organizations", "SCPs"]
 draft: false
 image: /assets/blog/account-vending-in-minutes/account-vending.svg
 imageAlt: "Diagram of the account vending flow. A pull request adds an account file, GitHub Actions runs terraform plan with OIDC, the platform team reviews and merges, and terraform apply assumes a pipeline role in the management account. AWS Organizations creates the account in the Prod OU under Workloads. Control Tower enrols it, IAM Identity Center assigns permission sets, the network account in the Infrastructure OU shares an IPAM pool and the Transit Gateway through RAM, and the audit account in the Security OU auto-enables Security Hub and GuardDuty. SCP badges show policies attached at the root and on each OU."
 ---
 
-New AWS accounts used to take a ticket. In a 40+ account AWS organisation I built the landing zone in Terraform, and new accounts now arrive in minutes through account vending. The config below is how I'd write it today.
+New AWS accounts used to take a ticket. In a 40+ account AWS organisation we built the landing zone from Terraform modules we wrote ourselves, and new accounts now arrive in minutes through account vending. The config below is how I'd write it today.
 
 ## The OU layout
 
 The OU tree comes first, because SCPs attach to OUs and every account inherits what sits above it. I keep it shallow:
 
-- Security holds the log archive and audit accounts that Control Tower creates.
+- Security holds the log archive account, where CloudTrail and Config deliver, and the audit account, which runs the security services for everyone.
 - Infrastructure holds the network account, which owns the Transit Gateway and VPC IPAM.
 - Workloads is split into Prod and Non-prod.
 - Sandbox accounts get no route to the internal network.
-- Suspended has a deny-all SCP and holds accounts waiting to be closed. Control Tower doesn't govern it.
+- Suspended has a deny-all SCP and holds accounts waiting to be closed.
 
 The root carries only what must hold everywhere: no account can leave the organisation, and nothing runs outside the Regions we use. OUs add their own rules. Only the pipeline role can change the Transit Gateway or IPAM in Infrastructure, or the baseline settings in Workloads, and Sandbox accounts can't create Transit Gateway attachments.
 
-SCPs never apply to the management account. That's your way out of a bad SCP, and the reason it runs nothing except Organizations, Control Tower, IAM Identity Center and the pipeline role.
+SCPs never apply to the management account. That's your way out of a bad SCP, and the reason it runs nothing except Organizations, IAM Identity Center, the organisation trail and the pipeline role.
 
 ## How a request flows
 
@@ -53,7 +53,7 @@ resource "aws_organizations_account" "this" {
   name              = each.key
   email             = "aws+${each.key}@example.com"
   parent_id         = local.ou_ids[each.value.ou]
-  role_name         = "AWSControlTowerExecution"
+  role_name         = "OrganizationAccountAccessRole"
   close_on_deletion = true
 
   tags = {
@@ -67,7 +67,7 @@ resource "aws_organizations_account" "this" {
 }
 ```
 
-`role_name` is the admin role Organizations creates in the new account, trusted by the management account. Calling it `AWSControlTowerExecution` gives Control Tower the role it needs for enrolment. Organizations has no API to read the name back, so the provider docs say to ignore it in `lifecycle`. With Control Tower's auto-enrolment setting on, moving an account into a registered OU enrols it, and `parent_id` is that move. Before the setting existed, enrolment went through Account Factory; AFT (Account Factory for Terraform) automates that path and is a fair choice if you'd rather AWS owned more of the pipeline.
+`role_name` is the admin role Organizations creates in the new account, trusted by the management account; I keep the default name. Organizations has no API to read the name back, so the provider docs say to ignore it in `lifecycle`. `parent_id` puts the account straight into its OU, so the OU's SCPs apply from the first minute.
 
 The second module assumes that role in the new account and applies the baseline. It's a separate run because Terraform can't configure a provider for an account that doesn't exist at plan time.
 
@@ -77,12 +77,14 @@ Most of it wires the new account to things in other accounts.
 
 - IAM Identity Center account assignments map the groups in the YAML file to permission sets.
 - The VPC takes its CIDR from an IPAM pool (`ipv4_ipam_pool_id` and `ipv4_netmask_length` on `aws_vpc`), so address space comes from one place before you run out of /16s. The network account shares the Transit Gateway and the IPAM pools with the Workloads OU through RAM, so a new account sees both as soon as it lands in the OU. The new account creates the attachment, and the network account associates it with the prod or non-prod route table, which keeps non-prod traffic out of prod.
-- Security Hub and GuardDuty run from the audit account as delegated administrator, with auto-enable for new members in every allowed Region. Control Tower sets up AWS Config in each account it enrols, and the organisation's Config rules apply from there. Keep Config recorders out of your own baseline: enrolment fails if the account already has one.
+- Security Hub and GuardDuty run from the audit account as delegated administrator, with auto-enable for new members in every allowed Region, so the baseline doesn't touch them.
+- AWS Config is the baseline's job: a recorder and delivery channel in every allowed Region, delivering to the log archive bucket, with global resources such as IAM recorded in one Region only so they aren't counted twice. The audit account is delegated administrator for Config, so the organisation's Config rules and the aggregator cover the new account without extra work.
+- CloudTrail needs nothing per account. One organisation trail, created once in the management account, logs every member account to the log archive bucket, new ones included.
 - EBS encryption by default is a per-Region setting, so with AWS provider v6 it's a `for_each` over Regions using the resource's `region` argument. The rest is S3 Block Public Access at account level, a budget that alerts the owning team, and `default_tags` on everything the baseline creates.
 
 ## Guardrails: preventive first
 
-My order is preventive, then detective, then reactive. An SCP stops the API call; a Config rule or Security Hub finding only tells you afterwards. Control Tower covers both, but its proactive controls are CloudFormation hooks and never see Terraform, so that check runs on the plan in CI with Checkov or OPA/Conftest.
+My order is preventive, then detective, then reactive. An SCP stops the API call; a Config rule or Security Hub finding only tells you afterwards. Before either, CI checks the Terraform plan with Checkov or OPA/Conftest, so most mistakes never reach AWS.
 
 Two statements from the root SCP:
 
@@ -116,9 +118,6 @@ Two statements from the root SCP:
       "Condition": {
         "StringNotEquals": {
           "aws:RequestedRegion": ["eu-north-1", "eu-west-1"]
-        },
-        "ArnNotLike": {
-          "aws:PrincipalArn": "arn:aws:iam::*:role/AWSControlTowerExecution"
         }
       }
     }
@@ -126,17 +125,17 @@ Two statements from the root SCP:
 }
 ```
 
-The `NotAction` list exempts global services whose calls land in us-east-1. I trimmed it here, so start from the full list in AWS's example and test it. Control Tower has its own Region deny setting too; pick one of the two so there's a single exemption list to maintain.
+The `NotAction` list exempts global services whose calls land in us-east-1. I trimmed it here, so start from the full list in AWS's example and test it.
 
 ## What goes wrong
 
-Closing accounts has limits. With `close_on_deletion = true`, deleting an entry closes the account, but only three closures can run at once and there's a cap per rolling 30 days. A closed account stays in the organisation, counting against your account quota, for the 90-day post-closure period. Control Tower has to stop managing an account before you close it, which is what the Suspended OU is for: move the account there, then delete the entry.
+Closing accounts has limits. With `close_on_deletion = true`, deleting an entry closes the account, but only three closures can run at once and there's a cap per rolling 30 days. A closed account stays in the organisation, counting against your account quota, for the 90-day post-closure period. The Suspended OU makes that safe: move the account there first, so the deny-all SCP stops everything in it, then delete the entry.
 
 Every account needs its own root email address, and a closed account's address can't be reused. Plus addressing on one mailbox the platform team owns (`aws+payments-prod@…`) works if your mail system delivers it, so check that before the first account.
 
-Control Tower reports drift when you edit or detach the SCPs it owns, and you fix that by re-registering the OU or resetting the landing zone. Auto-enrolment stops account moves between registered OUs causing drift; SCP edits still do. Keep Terraform away from anything Control Tower created and attach your own SCPs beside its ones. An OU takes at most 10 directly attached SCPs, and Control Tower's preventive controls count towards that.
+SCPs have size limits that bite as the rules grow. An OU takes at most 10 directly attached SCPs and each policy at most 5,120 characters, so group related statements into one policy and let Terraform's `jsonencode` strip the whitespace.
 
-SCP lockouts happen when one wrong condition key or missing exemption denies the pipeline role, or `sts:AssumeRole` for a whole OU. New SCPs go to a test OU with one sandbox account first, then Sandbox, Non-prod and Prod. Exempt the pipeline and Control Tower roles by `aws:PrincipalArn`.
+SCP lockouts happen when one wrong condition key or missing exemption denies the pipeline role, or `sts:AssumeRole` for a whole OU. New SCPs go to a test OU with one sandbox account first, then Sandbox, Non-prod and Prod. Where an OU's SCP limits a change to the pipeline, name the pipeline role in `aws:PrincipalArn` and test that it still works before you promote the policy.
 
 ## What I'd do again
 
