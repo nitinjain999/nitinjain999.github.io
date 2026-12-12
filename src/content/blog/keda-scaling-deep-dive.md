@@ -5,16 +5,16 @@ description: "KEDA on EKS with Flux, scaling one Deployment on Dynatrace Metrics
 tags: ["KEDA", "Kubernetes", "EKS", "FluxCD", "Dynatrace", "Prometheus"]
 draft: false
 image: /assets/blog/keda/keda-architecture.svg
-imageAlt: "Architecture of the KEDA demo on EKS. Dynatrace OneAgent picks up the nginx pods' exporter on port 9113 and sends the metric to Dynatrace, and the AWS managed scraper scrapes it every 60 seconds into Amazon Managed Service for Prometheus. The KEDA operator queries the Dynatrace Metrics v2 API with a token from a Secret that the sealed-secrets controller decrypts, and queries AMP with SigV4 through an IRSA role. It watches the ScaledObject and creates the HPA, which reads the external metrics from the KEDA metrics server every 15 seconds and scales the Deployment between 1 and 10 replicas. Flux applies all of it from Git."
+imageAlt: "Architecture of the KEDA demo on EKS. Dynatrace ActiveGate scrapes the nginx pods' exporter on port 9113 and sends the metric to Dynatrace, and the AWS managed scraper scrapes it every 60 seconds into Amazon Managed Service for Prometheus. The KEDA operator queries the Dynatrace Metrics v2 API with a token from a Secret that the sealed-secrets controller decrypts, and queries AMP with SigV4 through an IRSA role. It watches the ScaledObject and creates the HPA, which reads the external metrics from the KEDA metrics server every 15 seconds and scales the Deployment between 1 and 10 replicas. Flux applies all of it from Git."
 ---
 
-CPU is a poor stand-in for load on a lot of services. For an nginx front end the number that tracks the work is open connections, and I had that number in two places: Dynatrace, through OneAgent, and Amazon Managed Service for Prometheus (AMP), through the AWS managed scraper. So I built a demo on EKS that scales one Deployment on both, with a Cron trigger as a weekday floor, all applied by Flux.
+CPU is a poor stand-in for load on a lot of services. For an nginx front end the number that tracks the work is open connections, and I had that number in two places: Dynatrace, through ActiveGate, and Amazon Managed Service for Prometheus (AMP), through the AWS managed scraper. So I built a demo on EKS that scales one Deployment on both, with a Cron trigger as a weekday floor, all applied by Flux.
 
 My first write-up of this demo got some of the mechanics wrong. I've since checked everything here against the KEDA and Kubernetes docs, and the mistakes I made building it are listed at the end.
 
 ## The setup
 
-The nginx pods expose `nginx_connections_active` through an exporter on port 9113. OneAgent picks it up and makes it queryable through the Dynatrace Metrics v2 API. The AWS managed scraper collects the same metric into an AMP workspace every 60 seconds. KEDA queries both, and the HPA that KEDA creates scales the Deployment between 1 and 10 replicas.
+The nginx pods expose `nginx_connections_active` through an exporter on port 9113. Dynatrace ActiveGate scrapes it and makes it queryable through the Dynatrace Metrics v2 API. The AWS managed scraper collects the same metric into an AMP workspace every 60 seconds. KEDA queries both, and the HPA that KEDA creates scales the Deployment between 1 and 10 replicas.
 
 Flux applies all of it from Git: KEDA from a HelmRelease, the sealed-secrets controller, and the app's Deployment, ScaledObject and auth objects. The app's Kustomization depends on the infrastructure one, so the KEDA CRDs exist before Flux applies a ScaledObject. It also fills in the AMP workspace URL per cluster:
 
