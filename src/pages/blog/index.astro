@@ -5,7 +5,7 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft))
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 ---
 <Base title="Writing · Nitin Jain" description="Write-ups by Nitin Jain, a platform engineer in Stockholm, on Kubernetes, GitOps and AWS.">
-  <main class="section">
+  <main id="main" class="section">
     <div class="mx-auto max-w-3xl">
       <a href="/" class="link font-mono text-sm inline-block mb-12">← Home</a>
 

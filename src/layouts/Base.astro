@@ -3,7 +3,6 @@ import '@fontsource/inter/400.css';
 import '@fontsource/inter/500.css';
 import '@fontsource/inter/600.css';
 import '@fontsource/inter/700.css';
-import '@fontsource/inter/800.css';
 import '@fontsource/fira-code/400.css';
 import '@fontsource/fira-code/500.css';
 import '../styles/global.css';
@@ -42,6 +41,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
     <ClientRouter />
   </head>
   <body class="bg-background text-white font-sans antialiased">
+    <a href="#main" class="skip-link">Skip to content</a>
     <slot />
 
     <!-- Visitor counter — bottom right -->
@@ -86,6 +86,14 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
   :root {
     --cyan: #00B4D8;
     --bg: #080810;
+    --surface: #0e0e18;
+    --raised: #12121f;
+    --hairline: rgba(255,255,255,0.08);
+    --text: #ececf1;
+    --text-2: rgba(255,255,255,0.70);
+    --text-3: rgba(255,255,255,0.55);
+    --ok: #3fb950;
+    --mono: 'Fira Code', ui-monospace, monospace;
   }
 
   html { background-color: var(--bg); }
@@ -99,8 +107,38 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
   :focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; border-radius: 4px; }
 
   /* Shared building blocks for every section (see docs/superpowers/specs). */
-  .section { position: relative; padding: 5.5rem 1.5rem; }
-  @media (min-width: 768px) { .section { padding: 7rem 2rem; } }
+  .skip-link {
+    position: absolute; left: 1rem; top: -4rem; z-index: 200;
+    background: var(--cyan); color: #04121a; font-weight: 600;
+    padding: 0.5rem 0.9rem; border-radius: 8px;
+  }
+  .skip-link:focus { top: 1rem; }
+
+  .section { position: relative; padding: 5rem 1.5rem; }
+  @media (min-width: 768px) { .section { padding: 6.5rem 2rem; } }
+  .section + .section { border-top: 1px solid var(--hairline); }
+
+  /* Numbered section layout: head in 4 columns (sticky), body in 8, stacked on mobile. */
+  .section-grid { display: grid; gap: 2.5rem; }
+  @media (min-width: 1024px) {
+    .section-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 3rem; }
+    .section-grid > .section-head { grid-column: span 4 / span 4; position: sticky; top: 6rem; align-self: start; }
+    .section-grid > .section-body { grid-column: span 8 / span 8; min-width: 0; }
+  }
+  .section-index {
+    display: block; margin-bottom: 0.75rem;
+    font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.12em; color: var(--text-3);
+  }
+  .section-head .eyebrow { display: block; margin-bottom: 0.5rem; }
+  .section-head .section-lede { margin-top: 1rem; font-size: 1rem; }
+
+  .display {
+    font-size: clamp(2.75rem, 6vw, 4.5rem);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1.02;
+    color: #fff;
+  }
 
   .wrap { max-width: 72rem; margin-inline: auto; }
 
@@ -122,19 +160,43 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
   }
 
   .section-lede {
-    color: rgba(255,255,255,0.62);
+    color: var(--text-2);
     font-size: 1.05rem;
     line-height: 1.7;
     max-width: 40rem;
   }
 
   .card {
-    background: rgba(255,255,255,0.02);
-    border: 1px solid rgba(255,255,255,0.08);
+    background: var(--surface);
+    border: 1px solid var(--hairline);
     border-radius: 12px;
   }
-  a.card { transition: border-color 0.2s; }
+  a.card { transition: border-color 0.15s; }
   a.card:hover { border-color: rgba(0,180,216,0.4); }
+  .arrow { display: inline-block; transition: transform 0.15s; }
+  a:hover .arrow, a:focus-visible .arrow { transform: translateX(3px); }
+
+  /* Mono key/value list: <dl class="meta"><dt>role</dt><dd>…</dd></dl> */
+  .meta {
+    display: grid; grid-template-columns: max-content 1fr; gap: 0.45rem 1.25rem;
+    font-family: var(--mono); font-size: 0.82rem; line-height: 1.5;
+  }
+  .meta dt { color: var(--text-3); }
+  .meta dd { color: var(--text); margin: 0; }
+
+  /* Terminal-style card: .terminal > .terminal-bar + .terminal-body */
+  .terminal { background: var(--surface); border: 1px solid var(--hairline); border-radius: 12px; overflow: hidden; }
+  .terminal-bar {
+    display: flex; align-items: center; gap: 0.5rem; padding: 0.6rem 1rem;
+    border-bottom: 1px solid var(--hairline); background: var(--raised);
+    font-family: var(--mono); font-size: 0.75rem; color: var(--text-3);
+  }
+  .terminal-body { padding: 1.25rem; }
+
+  .status-dot {
+    display: inline-block; width: 0.5rem; height: 0.5rem; border-radius: 999px;
+    background: var(--ok); box-shadow: 0 0 0 3px rgba(63,185,80,0.18);
+  }
 
   .btn {
     display: inline-flex;
@@ -146,7 +208,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
     font-weight: 600;
     font-size: 0.95rem;
     line-height: 1.2;
-    transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s;
   }
   .btn-primary { background: var(--cyan); color: #04121a; }
   .btn-primary:hover { background: #3fcbe6; }
