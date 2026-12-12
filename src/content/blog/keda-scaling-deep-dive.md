@@ -5,7 +5,7 @@ description: "KEDA on EKS with Flux, scaling one Deployment on Dynatrace Metrics
 tags: ["KEDA", "Kubernetes", "EKS", "FluxCD", "Dynatrace", "Prometheus"]
 draft: false
 image: /assets/blog/keda/keda-architecture.svg
-imageAlt: "Architecture of the KEDA demo on EKS: the nginx Deployment's exporter on port 9113 is read by Dynatrace OneAgent and by the AWS managed scraper into Amazon Managed Service for Prometheus every 60 seconds. The KEDA operator queries both, using a SealedSecret token for Dynatrace and IRSA for AMP, and feeds external metrics to the Kubernetes HPA, which scales the Deployment between 1 and 10 replicas."
+imageAlt: "Architecture of the KEDA demo on EKS. Dynatrace OneAgent picks up the nginx pods' exporter on port 9113 and sends the metric to Dynatrace, and the AWS managed scraper scrapes it every 60 seconds into Amazon Managed Service for Prometheus. The KEDA operator queries the Dynatrace Metrics v2 API with a token from a Secret that the sealed-secrets controller decrypts, and queries AMP with SigV4 through an IRSA role. It watches the ScaledObject and creates the HPA, which reads the external metrics from the KEDA metrics server every 15 seconds and scales the Deployment between 1 and 10 replicas. Flux applies all of it from Git."
 ---
 
 CPU is a poor stand-in for load on a lot of services. For an nginx front end the number that tracks the work is open connections, and I had that number in two places: Dynatrace, through OneAgent, and Amazon Managed Service for Prometheus (AMP), through the AWS managed scraper. So I built a demo on EKS that scales one Deployment on both, with a Cron trigger as a weekday floor, all applied by Flux.
@@ -128,7 +128,7 @@ Here are the demo's numbers at one moment. Nginx is running 5 replicas, 10 load 
 
 The scale-up policy also limits how fast the count climbs from low numbers. From one replica, adding four pods beats doubling, so the first step goes to 5. Fifteen seconds later, doubling to 10 is allowed. In the demo Dynatrace moves first, because AMP only gets a new sample every 60 seconds.
 
-![Timeline of the demo. At baseline nginx runs 1 replica. With 5 load pods, about 100 connections, the Dynatrace trigger drives the scale-up. With 10 load pods, about 200 connections, AMP catches up and both triggers ask for 10 replicas. After the load is removed, the replicas drop back to the minimum of 1.](/assets/blog/keda/keda-scaling-phases.svg)
+![Timeline of the demo. At baseline nginx runs 1 replica. With 5 load pods, about 100 connections, Dynatrace asks for ceil(100 / 10) = 10 while AMP lags behind its 60-second scrape, and the HPA steps the Deployment from 1 to 5 to 10. With 10 load pods, about 200 connections, Dynatrace asks for 20 and AMP for 10, and maxReplicaCount holds the Deployment at 10. After the load is removed, AMP's last sample holds until the next scrape. Once both triggers are idle and the 60-second window has passed, the replicas drop to the minimum of 1 in one step. The run is shown outside the Cron window, which would hold a floor of 3.](/assets/blog/keda/keda-scaling-phases.svg)
 
 ## Why the highest count wins
 
@@ -148,7 +148,7 @@ In my demo notes I had set activation thresholds of 7 for Dynatrace and 10 for A
 
 Activation matters for scale-to-zero. With `minReplicaCount: 0`, KEDA keeps the workload at zero until a trigger's value goes above its `activationThreshold`, then scales to one and hands over to the HPA. If the two thresholds disagree, activation wins. With `threshold: 10` and `activationThreshold: 50`, a value of 40 leaves the workload at zero even though the HPA would want four replicas.
 
-![The scale-to-zero loop with minReplicaCount 0. Every 15 seconds the KEDA operator reads the metric and compares it with activationThreshold. Below it, the workload stays at 0 replicas. Above it, KEDA scales to 1 and the HPA computes ceil(100 / 10) = 10 replicas. When load drops, the HPA scales back to 1, and after cooldownPeriod with no active trigger, KEDA scales to 0.](/assets/blog/keda/keda-scaling-lifecycle.svg)
+![The scale-to-zero loop with minReplicaCount 0, in lanes for the KEDA operator and the HPA. Every pollingInterval, 15 seconds here and 30 by default, the KEDA operator checks whether the trigger value is above activationThreshold 7. At 4 the workload stays at 0 replicas. At 100 KEDA scales it to 1 and the HPA takes over, computes ceil(100 / 10) = 10 and scales to 10 by way of 5. When the value drops to 4, the HPA scales back to 1 after its scale-down window, and after cooldownPeriod with no active trigger, KEDA scales to 0.](/assets/blog/keda/keda-scaling-lifecycle.svg)
 
 ## Scaling down
 
