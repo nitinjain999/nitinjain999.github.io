@@ -1,5 +1,6 @@
 ---
 import Base from './Base.astro';
+import DiagramZoom from '../components/DiagramZoom.astro';
 
 interface Props {
   title: string;
@@ -54,10 +55,11 @@ const formattedDate = date.toLocaleDateString('en-GB', {
 
       {image && (
         <figure class="mb-12 -mx-4 md:-mx-24">
-          <img src={image} alt={imageAlt} class="w-full h-auto rounded-xl border border-(--hairline)" loading="eager" />
+          <img src={image} alt={imageAlt} loading="eager"
+               class:list={['w-full h-auto rounded-xl border border-(--hairline)', { zoomable: image.endsWith('.svg') }]} />
           {image.endsWith('.svg') && (
             <figcaption class="mt-3 px-4 md:px-24 text-sm">
-              <a href={image} class="link">Open full size</a>
+              <a href={image} class="link" data-zoom>Zoom diagram</a>
             </figcaption>
           )}
         </figure>
@@ -75,4 +77,5 @@ const formattedDate = date.toLocaleDateString('en-GB', {
       </footer>
     </article>
   </main>
+  <DiagramZoom />
 </Base>

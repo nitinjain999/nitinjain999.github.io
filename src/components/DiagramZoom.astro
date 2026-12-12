@@ -1,0 +1,232 @@
+---
+// Full-screen viewer for blog diagrams. Any figure image with class "zoomable",
+// or a link with data-zoom, opens it. Without JavaScript the link still opens the SVG.
+---
+<dialog id="diagram-zoom" class="dz" aria-label="Diagram viewer">
+  <div class="dz-bar">
+    <p class="dz-hint">Drag to move. Pinch, Ctrl and scroll, or the buttons to zoom.</p>
+    <div class="dz-controls">
+      <button type="button" class="dz-btn" data-act="out" aria-label="Zoom out">
+        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 9h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
+      </button>
+      <output class="dz-level" aria-live="polite">100%</output>
+      <button type="button" class="dz-btn" data-act="in" aria-label="Zoom in">
+        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 9h10M9 4v10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
+      </button>
+      <button type="button" class="dz-btn dz-text" data-act="fit">Fit</button>
+      <button type="button" class="dz-btn" data-act="close" aria-label="Close diagram">
+        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4.5 4.5l9 9M13.5 4.5l-9 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
+      </button>
+    </div>
+  </div>
+  <div class="dz-stage" tabindex="0">
+    <img class="dz-img" alt="" draggable="false" />
+  </div>
+</dialog>
+
+<style is:global>
+  img.zoomable { cursor: zoom-in; }
+
+  .dz {
+    width: 100vw; height: 100dvh; max-width: none; max-height: none;
+    margin: 0; padding: 0; border: 0;
+    background: var(--bg); color: var(--text);
+  }
+  .dz[open] { display: flex; flex-direction: column; }
+  .dz::backdrop { background: var(--bg); }
+  html.dz-open { overflow: hidden; }
+
+  .dz-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    padding: 0.5rem 0.75rem 0.5rem 1.25rem;
+    border-bottom: 1px solid var(--hairline);
+  }
+  .dz-hint { margin: 0; font-size: 0.875rem; color: var(--text-3); }
+  .dz-controls { display: flex; align-items: center; gap: 0.375rem; flex-shrink: 0; }
+  .dz-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 2.75rem; height: 2.75rem; padding: 0 0.5rem;
+    border: 1px solid var(--hairline); border-radius: 6px;
+    background: var(--surface); color: var(--text);
+    transition: border-color 0.15s;
+  }
+  .dz-btn:hover { border-color: var(--cyan); }
+  .dz-text { font-weight: 600; font-size: 0.875rem; padding: 0 0.875rem; }
+  .dz-level { min-width: 3.5rem; text-align: center; font-size: 0.875rem; color: var(--text-2); font-variant-numeric: tabular-nums; }
+
+  /* Flex with auto margins centres a small diagram and keeps a large one fully scrollable. */
+  .dz-stage {
+    position: relative; flex: 1; min-height: 0;
+    display: flex; overflow: auto;
+    touch-action: none; cursor: grab;
+    overscroll-behavior: contain;
+  }
+  .dz-stage.dragging { cursor: grabbing; }
+  .dz-img { display: block; margin: auto; max-width: none; height: auto; user-select: none; }
+
+  @media (max-width: 640px) {
+    .dz-hint { display: none; }
+    .dz-bar { justify-content: flex-end; }
+  }
+</style>
+
+<script>
+  const MAX = 4;
+  let scale = 1, minScale = 0.25, atFit = true, naturalW = 1200;
+  let opener: HTMLElement | null = null;
+
+  const el = () => {
+    const dialog = document.getElementById('diagram-zoom') as HTMLDialogElement | null;
+    if (!dialog) return null;
+    return {
+      dialog,
+      stage: dialog.querySelector<HTMLElement>('.dz-stage')!,
+      img: dialog.querySelector<HTMLImageElement>('.dz-img')!,
+      level: dialog.querySelector<HTMLOutputElement>('.dz-level')!,
+    };
+  };
+
+  function fitScale(stage: HTMLElement, img: HTMLImageElement) {
+    const nw = img.naturalWidth || naturalW;
+    const nh = img.naturalHeight || nw * 0.75;
+    const pad = 32;
+    return Math.min((stage.clientWidth - pad) / nw, (stage.clientHeight - pad) / nh);
+  }
+
+  // Zoom to `next`, keeping the point (px, py) of the stage still on screen.
+  function setScale(next: number, px?: number, py?: number) {
+    const e = el(); if (!e) return;
+    const { stage, img, level } = e;
+    next = Math.min(MAX, Math.max(minScale, next));
+    const x = px ?? stage.clientWidth / 2;
+    const y = py ?? stage.clientHeight / 2;
+    const fx = img.offsetWidth ? (stage.scrollLeft + x - img.offsetLeft) / img.offsetWidth : 0.5;
+    const fy = img.offsetHeight ? (stage.scrollTop + y - img.offsetTop) / img.offsetHeight : 0.5;
+    scale = next;
+    img.style.width = `${Math.round(naturalW * scale)}px`;
+    stage.scrollLeft = img.offsetLeft + fx * img.offsetWidth - x;
+    stage.scrollTop = img.offsetTop + fy * img.offsetHeight - y;
+    level.value = `${Math.round(scale * 100)}%`;
+  }
+
+  function fit() {
+    const e = el(); if (!e) return;
+    const f = fitScale(e.stage, e.img);
+    minScale = Math.min(f, 1);
+    atFit = true;
+    setScale(f);
+    e.stage.scrollTo(0, 0);
+  }
+
+  function open(src: string, alt: string, from: HTMLElement) {
+    const e = el(); if (!e) return;
+    opener = from;
+    e.img.alt = alt;
+    e.img.style.width = '';
+    e.img.onload = () => { naturalW = e.img.naturalWidth || 1200; fit(); };
+    e.img.src = src;
+    document.documentElement.classList.add('dz-open');
+    e.dialog.showModal();
+    e.stage.focus();
+    if (e.img.complete && e.img.naturalWidth) { naturalW = e.img.naturalWidth; fit(); }
+  }
+
+  function close() {
+    el()?.dialog.close();
+  }
+
+  // One listener for the whole site, so it survives page swaps by the ClientRouter.
+  // Capture phase: it must run before the ClientRouter's own link handler.
+  document.addEventListener('click', (ev) => {
+    const target = ev.target as HTMLElement | null;
+    const trigger = target?.closest<HTMLElement>('a[data-zoom], img.zoomable');
+    if (!trigger || !document.getElementById('diagram-zoom')) return;
+    const me = ev as MouseEvent;
+    if (me.button !== 0 || me.metaKey || me.ctrlKey || me.shiftKey || me.altKey) return;
+    const img = trigger.closest('figure')?.querySelector<HTMLImageElement>('img.zoomable');
+    if (!img) return;
+    ev.preventDefault();
+    // Focus returns to the caption link on close, since the image can't take focus.
+    const link = trigger.closest('figure')?.querySelector<HTMLElement>('a[data-zoom]');
+    open(img.currentSrc || img.src, img.alt, link ?? trigger);
+  }, true);
+
+  document.addEventListener('click', (ev) => {
+    const btn = (ev.target as HTMLElement | null)?.closest<HTMLElement>('.dz-btn');
+    if (!btn) return;
+    const act = btn.dataset.act;
+    if (act === 'in') { atFit = false; setScale(scale * 1.25); }
+    else if (act === 'out') { atFit = false; setScale(scale / 1.25); }
+    else if (act === 'fit') fit();
+    else if (act === 'close') close();
+  });
+
+  document.addEventListener('keydown', (ev) => {
+    const e = el(); if (!e?.dialog.open) return;
+    if (ev.key === '+' || ev.key === '=') { ev.preventDefault(); atFit = false; setScale(scale * 1.25); }
+    else if (ev.key === '-' || ev.key === '_') { ev.preventDefault(); atFit = false; setScale(scale / 1.25); }
+    else if (ev.key === '0') { ev.preventDefault(); fit(); }
+  });
+
+  // Ctrl + wheel is also what a trackpad pinch sends.
+  document.addEventListener('wheel', (ev) => {
+    const e = el(); if (!e?.dialog.open || !(ev.ctrlKey || ev.metaKey)) return;
+    if (!e.stage.contains(ev.target as Node)) return;
+    ev.preventDefault();
+    const r = e.stage.getBoundingClientRect();
+    atFit = false;
+    setScale(scale * Math.exp(-ev.deltaY * 0.002), ev.clientX - r.left, ev.clientY - r.top);
+  }, { passive: false });
+
+  // Drag to pan with one pointer, pinch to zoom with two.
+  const pointers = new Map<number, { x: number; y: number }>();
+  let pinchStart = 0, pinchScale = 1;
+  const dist = () => {
+    const [a, b] = [...pointers.values()];
+    return Math.hypot(a.x - b.x, a.y - b.y);
+  };
+
+  document.addEventListener('pointerdown', (ev) => {
+    const e = el(); if (!e?.dialog.open || !e.stage.contains(ev.target as Node)) return;
+    pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+    e.stage.setPointerCapture(ev.pointerId);
+    e.stage.classList.add('dragging');
+    if (pointers.size === 2) { pinchStart = dist(); pinchScale = scale; }
+  });
+
+  document.addEventListener('pointermove', (ev) => {
+    const e = el(); const prev = pointers.get(ev.pointerId);
+    if (!e || !prev) return;
+    const now = { x: ev.clientX, y: ev.clientY };
+    if (pointers.size === 1) {
+      e.stage.scrollLeft -= now.x - prev.x;
+      e.stage.scrollTop -= now.y - prev.y;
+      pointers.set(ev.pointerId, now);
+    } else if (pointers.size === 2) {
+      pointers.set(ev.pointerId, now);
+      const [a, b] = [...pointers.values()];
+      const r = e.stage.getBoundingClientRect();
+      atFit = false;
+      setScale(pinchScale * (dist() / pinchStart), (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top);
+    }
+  });
+
+  const endPointer = (ev: PointerEvent) => {
+    if (!pointers.delete(ev.pointerId)) return;
+    if (pointers.size < 2) pinchStart = 0;
+    if (pointers.size === 0) el()?.stage.classList.remove('dragging');
+  };
+  document.addEventListener('pointerup', endPointer);
+  document.addEventListener('pointercancel', endPointer);
+
+  window.addEventListener('resize', () => { if (el()?.dialog.open && atFit) fit(); });
+
+  // The dialog closes on Esc by itself; tidy up whichever way it closed.
+  document.addEventListener('close', (ev) => {
+    if ((ev.target as HTMLElement)?.id !== 'diagram-zoom') return;
+    document.documentElement.classList.remove('dz-open');
+    pointers.clear();
+    opener?.focus();
+    opener = null;
+  }, true);
+</script>

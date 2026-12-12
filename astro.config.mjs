@@ -19,7 +19,7 @@ function diagramFigures() {
             tagName: 'figure',
             properties: { className: ['diagram'] },
             children: [
-              img,
+              { ...img, properties: { ...img.properties, className: ['zoomable'] } },
               {
                 type: 'element',
                 tagName: 'figcaption',
@@ -27,8 +27,8 @@ function diagramFigures() {
                 children: [{
                   type: 'element',
                   tagName: 'a',
-                  properties: { href: src, className: ['link'] },
-                  children: [{ type: 'text', value: 'Open full size' }],
+                  properties: { href: src, className: ['link'], dataZoom: '' },
+                  children: [{ type: 'text', value: 'Zoom diagram' }],
                 }],
               },
             ],
