@@ -5,8 +5,8 @@ const facts = [
   { label: 'Based in', value: 'Stockholm, Sweden' },
 ];
 
-// Each badge links to its public Credly page.
-const badges = [
+// AWS badges link to their public Credly page; one without an href is shown unlinked.
+const badges: { href?: string; img: string; alt: string; label: string }[] = [
   {
     href: 'https://www.credly.com/badges/7cf00e9d-1e4c-415a-aaf9-a46acb12e065/public_url',
     img: '/assets/badges/aws-sa-associate.png',
@@ -32,7 +32,7 @@ const badges = [
     label: 'Cloud Economics Essentials',
   },
   {
-    href: 'https://www.credly.com/org/the-linux-foundation/badge/cka-certified-kubernetes-administrator',
+    // Not on the public Credly profile, so it isn't linked.
     img: '/assets/badges/cka.png',
     alt: 'Certified Kubernetes Administrator (CKA)',
     label: 'CKA Certified Kubernetes Admin',
@@ -81,16 +81,24 @@ const badges = [
 
       <div class="mt-12">
         <h3 class="text-lg font-semibold text-[var(--text)]">Certifications</h3>
-        <p class="mt-1 text-[0.95rem] text-[var(--text-3)]">Each badge opens on Credly.</p>
+        <p class="mt-1 text-[0.95rem] text-[var(--text-3)]">The AWS badges open on Credly.</p>
         <ul class="mt-6 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-x-4 gap-y-8">
           {badges.map((b) => (
             <li>
-              <a href={b.href} target="_blank" rel="noopener noreferrer"
-                 class="group flex h-full flex-col items-start gap-3">
-                <img src={b.img} alt="" height="64" loading="lazy"
-                     class="h-16 w-auto max-w-full object-contain" />
-                <span class="text-[0.85rem] leading-snug text-[var(--text-3)] underline decoration-[var(--hairline)] underline-offset-[3px] transition-colors duration-150 group-hover:text-[var(--text)] group-hover:decoration-[var(--cyan)]">{b.label}</span>
-              </a>
+              {b.href ? (
+                <a href={b.href} target="_blank" rel="noopener noreferrer"
+                   class="group flex h-full flex-col items-start gap-3">
+                  <img src={b.img} alt="" height="64" loading="lazy"
+                       class="h-16 w-auto max-w-full object-contain" />
+                  <span class="text-[0.85rem] leading-snug text-[var(--text-3)] underline decoration-[var(--hairline)] underline-offset-[3px] transition-colors duration-150 group-hover:text-[var(--text)] group-hover:decoration-[var(--cyan)]">{b.label}</span>
+                </a>
+              ) : (
+                <div class="flex h-full flex-col items-start gap-3">
+                  <img src={b.img} alt="" height="64" loading="lazy"
+                       class="h-16 w-auto max-w-full object-contain" />
+                  <span class="text-[0.85rem] leading-snug text-[var(--text-3)]">{b.label}</span>
+                </div>
+              )}
             </li>
           ))}
         </ul>
