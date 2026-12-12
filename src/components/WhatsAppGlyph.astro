@@ -1,0 +1,13 @@
+---
+// WhatsApp's official glyph from Meta's Brand Resource Center (logo package, 2026).
+// The files in /assets/brand/whatsapp are Meta's, unchanged: don't edit or recolour
+// them; pick the variant that suits the background instead. Black goes on the cyan
+// buttons, green on the dark page. Always keep the word "WhatsApp" next to it.
+interface Props { size?: number; tone?: 'green' | 'black'; class?: string }
+const { size = 16, tone = 'green', class: className = '' } = Astro.props;
+const src = tone === 'black'
+  ? '/assets/brand/whatsapp/Digital_Glyph_Black_RGB_2026.svg'
+  : '/assets/brand/whatsapp/Digital_Glyph_Green_RGB_2026.svg';
+---
+<img src={src} width={size} height={size} alt="" aria-hidden="true" decoding="async"
+     class:list={['shrink-0', className]} />
