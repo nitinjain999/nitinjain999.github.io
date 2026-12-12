@@ -44,8 +44,9 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
     <a href="#main" class="skip-link">Skip to content</a>
     <slot />
 
-    <!-- Visitor counter, bottom right; hidden until a real count comes back -->
-    <div id="visit-counter" hidden class="fixed bottom-5 right-5 z-50 flex items-center gap-2 px-3 py-1.5 rounded-full border border-(--hairline) bg-(--surface) text-[0.8rem] text-(--text-3) opacity-0 transition-opacity duration-500">
+    <!-- Visitor counter, bottom right; hidden until a real count comes back. It is not
+         interactive, so taps pass through to whatever link scrolls underneath. -->
+    <div id="visit-counter" hidden class="pointer-events-none fixed bottom-5 right-5 z-50 flex items-center gap-2 px-3 py-1.5 rounded-full border border-(--hairline) bg-(--surface) text-[0.8rem] text-(--text-3) opacity-0 transition-opacity duration-500">
       <span><span id="visit-count" class="tabular"></span> <span id="visit-label">views</span></span>
       <span id="visit-flag" aria-hidden="true"></span>
       <span id="visit-country"></span>
