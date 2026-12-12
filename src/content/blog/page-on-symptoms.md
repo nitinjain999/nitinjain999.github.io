@@ -5,7 +5,7 @@ description: "How I decide what wakes someone up: SLO burn-rate alerts for custo
 tags: ["Observability", "SLOs", "Alerting", "Prometheus", "Datadog", "On-call"]
 draft: false
 image: "/assets/blog/page-on-symptoms/alert-routing.svg"
-imageAlt: "Diagram: latency and error signals feed an SLO burn-rate evaluation for a 99.9% SLO over 30 days. A fast burn, 14.4 times over 1 hour and 5 minutes or 6 times over 6 hours and 30 minutes, pages on-call. Slow burns, and cause signals such as saturation, a disk at 80% or a single pod restart, go to a team channel or ticket."
+imageAlt: "Diagram: latency (requests slower than target) and error signals feed a Prometheus SLO burn-rate rule for a 99.9% SLO over 30 days, and cause signals such as saturation, a disk at 80% or a single pod restart feed threshold cause alerts. Prometheus sends the alerts to Alertmanager, which routes on the severity label. A fast burn, 14.4 times over 1 hour and 5 minutes or 6 times over 6 hours and 30 minutes, has severity=page and pages on-call through PagerDuty. Everything else, slow burns and cause alerts, goes to a Slack team channel or a ticket."
 ---
 
 I alert on symptoms and page only on customer impact. Everything else goes to a channel.

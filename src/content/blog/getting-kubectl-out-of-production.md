@@ -2,15 +2,15 @@
 title: "Getting kubectl out of production"
 date: 2026-12-12
 description: "How I set up Flux so Git is the only way changes reach a production cluster, and the RBAC, secrets and incident rules that make it stick."
-tags: ["GitOps", "FluxCD", "Kubernetes", "RBAC", "Platform engineering"]
+tags: ["GitOps", "Flux CD", "Kubernetes", "RBAC", "Platform engineering"]
 draft: false
 image: "/assets/blog/getting-kubectl-out-of-production/gitops-flow.svg"
-imageAlt: "Diagram: a developer's pull request goes through review and CI gates (lint, policy, security scan) and merges to Git. Inside the production cluster, Flux source-controller fetches the repository and kustomize-controller applies, prunes and health-checks the workloads, re-applying every 10 minutes to correct drift. On-call engineers reach the cluster only through an amber, audited break-glass path with just-in-time access; a kubectl apply from a laptop is refused by RBAC because humans have the view role."
+imageAlt: "Diagram: a developer's pull request goes through review and CI gates (lint, policy, security scan) and merges to a GitHub repository. Inside the production cluster, Flux runs in the flux-system namespace: source-controller pulls the repository every minute, and kustomize-controller fetches the artifact from source-controller, then applies, prunes and health-checks the workloads, re-applying every 10 minutes to correct drift. On-call engineers reach the cluster only through an amber, audited break-glass path with just-in-time access; a kubectl apply from a laptop is refused by RBAC because humans have the view role."
 ---
 
-At ATG, between 2019 and 2021, teams were moving off legacy infrastructure onto OpenShift 3, and changes were applied to the clusters by hand. I set up FluxCD so that Git held the cluster state, with a CI/CD path from commit to cluster that ran quality and security gates on the way. Manual `kubectl apply` in production stopped. Over the same period the betting and racing workloads held 99.999% uptime.
+At ATG, between 2019 and 2021, teams were moving off legacy infrastructure onto OpenShift 3, and changes were applied to the clusters by hand. I set up Flux CD so that Git held the cluster state, with a CI/CD path from commit to cluster that ran quality and security gates on the way. Manual `kubectl apply` in production stopped. Over the same period the betting and racing workloads held 99.999% uptime.
 
-That was Flux v1. Flux v2 is a rewrite with different APIs, so the config below is how I set it up today. The diagram above shows the shape of it.
+Flux has changed a lot since then, so the config below is how I'd set it up today. The diagram above shows the shape of it.
 
 ## The setup I use today
 
