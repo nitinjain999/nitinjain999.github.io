@@ -11,7 +11,7 @@ interface Props {
   ogImage?: string;
 }
 const {
-  title = 'Nitin Jain — Principal Platform Engineer',
+  title = 'Nitin Jain, Principal Platform Engineer',
   description = 'Nitin Jain, platform engineer in Stockholm. I build and run cloud platforms on AWS and Kubernetes.',
   ogImage = '/assets/photos/avatar.webp',
 } = Astro.props;
@@ -41,14 +41,11 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
     <a href="#main" class="skip-link">Skip to content</a>
     <slot />
 
-    <!-- Visitor counter — bottom right -->
-    <div id="visit-counter" class="fixed bottom-5 right-5 z-50 flex items-center gap-2 px-3 py-1.5 rounded-full border border-white/8 bg-black/60 backdrop-blur-md text-[11px] font-mono text-white/40 opacity-0 transition-opacity duration-500">
-      <span class="w-1.5 h-1.5 rounded-full bg-cyan/60 animate-pulse inline-block flex-shrink-0"></span>
-      <span id="visit-count">—</span>
-      <span class="text-white/20">views</span>
-      <span class="text-white/15">·</span>
-      <span id="visit-flag"></span>
-      <span id="visit-country" class="text-white/30"></span>
+    <!-- Visitor counter, bottom right; hidden until both lookups answer -->
+    <div id="visit-counter" class="fixed bottom-5 right-5 z-50 flex items-center gap-2 px-3 py-1.5 rounded-full border border-(--hairline) bg-(--surface) text-[0.8rem] text-(--text-3) opacity-0 transition-opacity duration-500">
+      <span><span id="visit-count" class="tabular"></span> views</span>
+      <span id="visit-flag" aria-hidden="true"></span>
+      <span id="visit-country"></span>
     </div>
 
     <script>
@@ -106,7 +103,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
   ::-webkit-scrollbar-track { background: var(--bg); }
   ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 3px; }
 
-  :focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; border-radius: 4px; }
+  :focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
 
   /* Shared building blocks for every section (see docs/superpowers/specs). */
   .skip-link {
@@ -127,8 +124,6 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
     .section-grid > .section-head { grid-column: span 4 / span 4; position: sticky; top: 6rem; align-self: start; }
     .section-grid > .section-body { grid-column: span 8 / span 8; min-width: 0; }
   }
-  .section-index { display: none; }
-  .section-head .eyebrow { display: block; margin-bottom: 0.5rem; }
   .section-head .section-lede { margin-top: 1rem; font-size: 1rem; }
 
   .display {
@@ -140,9 +135,6 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
   }
 
   .wrap { max-width: 72rem; margin-inline: auto; }
-
-  /* v3: no eyebrow labels. Kept as a quiet fallback in case one slips through. */
-  .eyebrow { font-size: 0.9rem; font-weight: 500; color: var(--text-3); }
 
   .section-title {
     font-size: clamp(1.75rem, 3.2vw, 2.4rem);
@@ -166,8 +158,6 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
   }
   a.card { transition: border-color 0.15s; }
   a.card:hover { border-color: rgba(0,180,216,0.4); }
-  .arrow { display: inline-block; transition: transform 0.15s; }
-  a:hover .arrow, a:focus-visible .arrow { transform: translateX(3px); }
 
   /* Mono key/value list: <dl class="meta"><dt>role</dt><dd>…</dd></dl> */
   .meta {
@@ -176,15 +166,6 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
   }
   .meta dt { color: var(--text-3); }
   .meta dd { color: var(--text); margin: 0; }
-
-  /* Terminal-style card: .terminal > .terminal-bar + .terminal-body */
-  .terminal { background: var(--surface); border: 1px solid var(--hairline); border-radius: 12px; overflow: hidden; }
-  .terminal-bar {
-    display: flex; align-items: center; gap: 0.5rem; padding: 0.6rem 1rem;
-    border-bottom: 1px solid var(--hairline); background: var(--raised);
-    font-family: var(--mono); font-size: 0.75rem; color: var(--text-3);
-  }
-  .terminal-body { padding: 1.25rem; }
 
   .status-dot {
     display: inline-block; width: 0.5rem; height: 0.5rem; border-radius: 999px;
@@ -226,8 +207,10 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
   .link:hover { text-decoration-color: currentColor; }
 
   @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto !important; }
     *, *::before, *::after {
       animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
     }
   }

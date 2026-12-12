@@ -63,7 +63,7 @@ const badges = [
             bills and handling their P1 and P2 incidents.
           </p>
           <p>
-            Since 2023 I've been building and running the cloud platform that hundreds of engineers
+            Since 2023 I've been building and running a cloud platform that hundreds of engineers
             ship on every day, on EKS with Flux CD and Terraform. I keep Git as the source of truth and
             automate whatever still gets done by hand.
           </p>
@@ -81,13 +81,13 @@ const badges = [
 
       <div class="mt-12">
         <h3 class="text-lg font-semibold text-[var(--text)]">Certifications</h3>
-        <p class="mt-1 text-[0.95rem] text-[var(--text-3)]">Click a badge to check it on Credly.</p>
+        <p class="mt-1 text-[0.95rem] text-[var(--text-3)]">Each badge opens on Credly.</p>
         <ul class="mt-6 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-x-4 gap-y-8">
           {badges.map((b) => (
             <li>
               <a href={b.href} target="_blank" rel="noopener noreferrer"
                  class="group flex h-full flex-col items-start gap-3">
-                <img src={b.img} alt={b.alt} width="64" height="64" loading="lazy"
+                <img src={b.img} alt="" width="64" height="64" loading="lazy"
                      class="w-16 h-16 object-contain" />
                 <span class="text-[0.85rem] leading-snug text-[var(--text-3)] underline decoration-[var(--hairline)] underline-offset-[3px] transition-colors duration-150 group-hover:text-[var(--text)] group-hover:decoration-[var(--cyan)]">{b.label}</span>
               </a>

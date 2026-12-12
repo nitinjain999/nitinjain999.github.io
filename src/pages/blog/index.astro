@@ -4,10 +4,10 @@ import { getCollection } from 'astro:content';
 const posts = (await getCollection('blog', ({ data }) => !data.draft))
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 ---
-<Base title="Writing · Nitin Jain" description="Write-ups by Nitin Jain, a platform engineer in Stockholm, on Kubernetes, GitOps and AWS.">
+<Base title="Writing | Nitin Jain" description="Write-ups by Nitin Jain, a platform engineer in Stockholm, on Kubernetes, GitOps and AWS.">
   <main id="main" class="section">
     <div class="mx-auto max-w-3xl">
-      <a href="/" class="link font-mono text-sm inline-block mb-12">← Home</a>
+      <a href="/" class="link text-sm inline-block mb-12">Home</a>
 
       <h1 class="section-title mb-4">Writing</h1>
       <p class="section-lede mb-12">
@@ -15,7 +15,7 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft))
       </p>
 
       {posts.length === 0 ? (
-        <p class="text-white/60">Nothing published yet.</p>
+        <p class="text-(--text-2)">Nothing published yet.</p>
       ) : (
         <ul class="space-y-5">
           {posts.map(post => (
@@ -26,9 +26,9 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft))
                     <span class="tag">{tag}</span>
                   ))}
                 </div>
-                <h2 class="text-lg font-semibold leading-snug text-white group-hover:text-cyan transition-colors">{post.data.title}</h2>
-                <p class="text-sm leading-relaxed text-white/60">{post.data.description}</p>
-                <time datetime={post.data.date.toISOString()} class="font-mono text-xs text-white/45">
+                <h2 class="text-lg font-semibold leading-snug text-(--text) group-hover:text-cyan transition-colors">{post.data.title}</h2>
+                <p class="text-sm leading-relaxed text-(--text-2)">{post.data.description}</p>
+                <time datetime={post.data.date.toISOString()} class="text-sm text-(--text-3)">
                   {post.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
                 </time>
               </a>

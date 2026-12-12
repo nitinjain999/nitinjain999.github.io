@@ -97,8 +97,7 @@ const githubMark = 'M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.1
       <div class="mt-14 pt-12 border-t border-[color:var(--hairline)]">
         <h3 class="text-xl font-semibold tracking-tight mb-2">Pull requests to Terraform providers</h3>
         <p class="text-[color:var(--text-2)] leading-relaxed mb-8 max-w-[68ch]">
-          I also send pull requests to two Terraform providers. These lists come from GitHub each
-          time the site is built.
+          These lists come from GitHub each time the site is built.
         </p>
 
         <div class="space-y-10">
@@ -123,7 +122,7 @@ const githubMark = 'M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.1
                     <li class="border-t border-[color:var(--hairline)]">
                       <a href={pr.url} target="_blank" rel="noopener noreferrer"
                          class="group grid grid-cols-[4.25rem_4.75rem_minmax(0,1fr)] items-baseline gap-x-3 py-3">
-                        <span class="font-mono text-[0.8125rem] tabular text-[color:var(--text-3)]">#{pr.number}</span>
+                        <span class="text-[0.85rem] tabular text-[color:var(--text-3)]">#{pr.number}</span>
                         <span class={`justify-self-start text-[0.8rem] leading-none font-medium px-2 py-1 rounded-full border ${stateClass[pr.state] ?? stateClass.closed}`}>
                           {pr.state}
                         </span>

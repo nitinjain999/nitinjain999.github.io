@@ -114,7 +114,6 @@ const footLink = 'underline decoration-[color:var(--hairline)] underline-offset-
     const form = document.getElementById('contact-form') as HTMLFormElement | null;
     const submit = document.getElementById('contact-submit') as HTMLButtonElement | null;
     const label = document.getElementById('submit-label');
-    const icon = document.getElementById('submit-icon');
     const status = document.getElementById('form-status');
 
     if (!form) return;
@@ -125,7 +124,6 @@ const footLink = 'underline decoration-[color:var(--hairline)] underline-offset-
 
       submit.disabled = true;
       label.textContent = 'Sending…';
-      if (icon) icon.style.display = 'none';
 
       try {
         const res = await fetch('https://api.web3forms.com/submit', {
@@ -145,7 +143,6 @@ const footLink = 'underline decoration-[color:var(--hairline)] underline-offset-
         }
       } catch {
         label.textContent = 'Send message';
-        if (icon) icon.style.display = '';
         submit.disabled = false;
         status.textContent = "That didn't go through. Please email me at nitin.solna@gmail.com instead.";
         status.className = 'text-sm text-red-400';
