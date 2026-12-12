@@ -2,70 +2,114 @@
 import { getCollection } from 'astro:content';
 const posts = (await getCollection('blog', ({ data }) => !data.draft))
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
-  .slice(0, 3);
+  .slice(0, 6);
+
+// Two columns of cards. With an odd number of posts the newest one spans both columns,
+// so the grid never ends on a gap.
+const featureNewest = posts.length % 2 === 1;
+
+const formatDate = (d: Date) =>
+  d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+
+// Short lessons, taken from the positions in the repo README.
+const fieldNotes = [
+  {
+    label: 'Identity',
+    text: 'CI pipelines and workloads sign in to AWS and Azure with OIDC. I don\'t keep static cloud keys in pipelines or in a .env file.',
+  },
+  {
+    label: 'Terraform',
+    text: 'Every terraform plan gets reviewed before it\'s applied, the same as code. I split state by service boundary so one bad apply stays contained.',
+  },
+  {
+    label: 'GitOps',
+    text: 'Nobody runs kubectl apply in production. Flux applies whatever is in Git, so that\'s where every change goes.',
+  },
+  {
+    label: 'Networking',
+    text: 'I set up IPAM at the start, while there are still plenty of /16 ranges left.',
+  },
+  {
+    label: 'Alerting',
+    text: 'I alert on symptoms and only page someone when customers are affected. Everything else goes to a channel.',
+  },
+  {
+    label: 'Guardrails',
+    text: 'Preventive guardrails come first: SCPs and Azure Policy that block a bad change before it\'s made. Detective checks come next, and fixing things afterwards comes last.',
+  },
+];
 ---
-<section id="blog" class="relative py-28 px-6">
-  <div class="glow-blob w-80 h-80 bg-cyan/8 top-0 right-1/4" style="position:absolute;"></div>
+<section id="blog" class="section" aria-labelledby="blog-title">
+  <div class="wrap section-grid">
+    <header class="section-head">
+      <h2 id="blog-title" class="section-title">From the trenches</h2>
+      <p class="section-lede">
+        I write longer posts about platform work, with the config and my reasoning for it.
+      </p>
+    </header>
 
-  <div class="relative max-w-6xl mx-auto">
-    <div class="text-center mb-16">
-      <p class="eyebrow mb-3 opacity-0 blog-eyebrow">Writing</p>
-      <h2 class="section-title text-white mb-4 opacity-0 blog-heading">From the Trenches</h2>
-      <p class="text-white/40 text-base opacity-0 blog-sub">Platform engineering, documented in the open.</p>
-    </div>
+    <div class="section-body">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+        {posts.map((post, i) => {
+          const featured = i === 0 && featureNewest;
+          const sideBySide = featured && Boolean(post.data.image);
+          return (
+            <a href={`/blog/${post.id}`}
+               class:list={[
+                 'card group overflow-hidden flex flex-col',
+                 featured && 'sm:col-span-2',
+                 sideBySide && 'md:grid md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]',
+               ]}>
+              {post.data.image && (
+                <div class:list={[
+                  'bg-[#0b0b14] border-b border-[color:var(--hairline)]',
+                  sideBySide && 'md:border-b-0 md:border-r md:flex md:items-center',
+                ]}>
+                  <img src={post.data.image} alt=""
+                       loading="lazy" width="1200" height="675"
+                       class="block w-full h-auto aspect-[16/9] object-contain" />
+                </div>
+              )}
+              <div class:list={['flex flex-col flex-1', featured ? 'p-6 md:p-7' : 'p-6']}>
+                <h3 class:list={[
+                  'font-semibold leading-snug tracking-tight group-hover:text-cyan transition-colors',
+                  featured ? 'text-xl md:text-[1.4rem]' : 'text-[1.0625rem]',
+                ]}>
+                  {post.data.title}
+                </h3>
+                <p class="text-[color:var(--text-2)] text-[0.95rem] leading-relaxed mt-3 line-clamp-3">{post.data.description}</p>
+                <div class="mt-auto pt-5">
+                  <p class="flex flex-wrap gap-x-4 gap-y-1 text-sm text-[color:var(--text-3)]">
+                    <time datetime={post.data.date.toISOString().slice(0, 10)}>{formatDate(post.data.date)}</time>
+                    {post.data.tags.length > 0 && <span>{post.data.tags.slice(0, 2).join(', ')}</span>}
+                  </p>
+                  <span class="inline-block mt-3 text-sm font-medium text-cyan underline decoration-cyan/45 underline-offset-[3px] group-hover:decoration-cyan">
+                    Read the post
+                  </span>
+                </div>
+              </div>
+            </a>
+          );
+        })}
+      </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
-      {posts.map((post) => (
-        <a href={`/blog/${post.id}`}
-           class="blog-card opacity-0 group flex flex-col rounded-2xl border border-white/6 bg-white/[0.025] p-6 hover:border-cyan/20 hover:bg-white/[0.04] transition-all duration-300 overflow-hidden">
-          <div class="flex flex-wrap gap-1.5 mb-4">
-            {post.data.tags.slice(0, 3).map(tag => (
-              <span class="text-[10px] font-mono px-2 py-0.5 bg-cyan/8 text-cyan/70 border border-cyan/15 rounded-full">{tag}</span>
-            ))}
-            {post.data.tags.length > 3 && (
-              <span class="text-[10px] font-mono px-2 py-0.5 bg-white/5 text-white/30 border border-white/10 rounded-full">+{post.data.tags.length - 3}</span>
-            )}
-          </div>
-          <h3 class="font-bold text-white text-base leading-snug mb-3 group-hover:text-cyan transition-colors flex-1 line-clamp-2">{post.data.title}</h3>
-          <p class="text-white/40 text-sm leading-relaxed mb-4 line-clamp-3">{post.data.description}</p>
-          <div class="text-[10px] text-white/25 font-mono mt-auto">
-            {post.data.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
-          </div>
-        </a>
-      ))}
-    </div>
+      <a href="/blog" class="link inline-block mt-8 text-[0.95rem] font-medium">View all posts</a>
 
-    <div class="text-center blog-link opacity-0">
-      <a href="/blog" class="inline-flex items-center gap-2 text-cyan/70 text-sm font-medium hover:text-cyan transition-colors">
-        View all posts
-        <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </a>
+      <!-- Field notes: short rules, in no particular order -->
+      <div class="mt-16 pt-12 border-t border-[color:var(--hairline)]">
+        <h3 class="text-xl font-semibold tracking-tight mb-2">Field notes</h3>
+        <p class="text-[color:var(--text-2)] leading-relaxed mb-8 max-w-[68ch]">
+          Rules I stick to on the platforms I build and run.
+        </p>
+        <dl class="grid sm:grid-cols-2 gap-x-10">
+          {fieldNotes.map((note) => (
+            <div class="py-5 border-t border-[color:var(--hairline)]">
+              <dt class="font-semibold">{note.label}</dt>
+              <dd class="text-[color:var(--text-2)] text-[0.95rem] leading-relaxed mt-1.5">{note.text}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
     </div>
   </div>
 </section>
-
-<script>
-  import { gsap } from 'gsap';
-  import { ScrollTrigger } from 'gsap/ScrollTrigger';
-
-  let ctx: gsap.Context | undefined;
-
-  function init() {
-    ctx?.revert();
-    ctx = gsap.context(() => {
-      gsap.registerPlugin(ScrollTrigger);
-      const st = { trigger: '#blog', start: 'top 78%' };
-      gsap.fromTo('.blog-eyebrow', { opacity: 0, y: 15 }, { opacity: 1, y: 0, duration: 0.5, scrollTrigger: st });
-      gsap.fromTo('.blog-heading', { opacity: 0, y: 25 }, { opacity: 1, y: 0, duration: 0.6, delay: 0.05, scrollTrigger: st });
-      gsap.fromTo('.blog-sub',     { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, delay: 0.1,  scrollTrigger: st });
-      gsap.fromTo(
-        gsap.utils.toArray('.blog-card'),
-        { opacity: 0, y: 30 },
-        { opacity: 1, y: 0, duration: 0.55, stagger: 0.1, scrollTrigger: { trigger: '#blog', start: 'top 74%' } }
-      );
-      gsap.fromTo('.blog-link', { opacity: 0 }, { opacity: 1, duration: 0.5, scrollTrigger: { trigger: '#blog', start: 'top 68%' } });
-    });
-  }
-
-  document.addEventListener('astro:page-load', init);
-</script>

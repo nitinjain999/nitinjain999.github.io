@@ -1,24 +1,29 @@
 ---
+import ChatIcon from './ChatIcon.astro';
+import { whatsappLink } from '../lib/whatsapp';
+
 const links = [
   { href: '#about',      label: 'About' },
-  { href: '#build',      label: 'Build' },
+  { href: '#build',      label: 'What I do' },
+  { href: '#stories',    label: 'Stories' },
   { href: '#experience', label: 'Experience' },
-  { href: '#opensource', label: 'OSS' },
+  { href: '#opensource', label: 'Open source' },
   { href: '#blog',       label: 'Writing' },
-  { href: '#human',      label: 'Beyond' },
+  { href: '#human',      label: 'Life' },
   { href: '#contact',    label: 'Contact' },
 ];
 ---
-<nav id="nav" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300">
-  <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
-    <a href="#hero" class="font-mono font-bold text-base tracking-widest grad-text hover:opacity-80 transition-opacity">NJ</a>
+<nav id="nav" aria-label="Main" class="fixed top-0 left-0 right-0 z-50 px-6 md:px-8">
+  <div class="wrap h-14 flex items-center justify-between gap-4">
+    <a href="#hero" aria-label="Nitin Jain, back to top"
+       class="text-base font-bold tracking-[-0.01em] text-[var(--text)] hover:text-[var(--cyan)] transition-colors duration-150">NJ</a>
 
-    <!-- Desktop links -->
-    <ul class="hidden md:flex items-center gap-1">
+    <!-- Full link list from lg up; hamburger below that -->
+    <ul class="hidden lg:flex items-center gap-1 xl:gap-2">
       {links.map(l => (
         <li>
           <a href={l.href}
-             class="nav-link relative text-xs font-medium text-white/45 hover:text-white transition-colors duration-200 px-3 py-2 rounded-lg hover:bg-white/5">
+             class="nav-link block whitespace-nowrap text-[0.78rem] font-medium text-[var(--text-3)] hover:text-[var(--text)] transition-colors duration-150 px-2.5 py-2">
             {l.label}
           </a>
         </li>
@@ -26,102 +31,142 @@ const links = [
     </ul>
 
     <div class="flex items-center gap-3">
-      <a href="https://wa.me/46730787990" target="_blank" rel="noopener noreferrer"
-         class="hidden md:inline-flex items-center gap-1.5 text-xs font-mono px-4 py-2 rounded-lg border border-cyan/30 text-cyan hover:bg-cyan/8 hover:border-cyan/60 transition-all duration-200">
-        <span class="w-1.5 h-1.5 rounded-full bg-cyan animate-pulse"></span>
-        Let's talk
+      <!-- Shown at every width, so WhatsApp is one tap away on phones too -->
+      <a href={whatsappLink()} target="_blank" rel="noopener noreferrer"
+         class="inline-flex items-center gap-1.5 whitespace-nowrap text-[0.78rem] font-semibold px-3 py-1.5 rounded-[6px] border border-cyan/50 text-cyan hover:border-cyan hover:bg-cyan/10 transition-colors duration-150">
+        <ChatIcon size={15} />
+        <span><span class="hidden sm:inline">Chat on </span>WhatsApp</span>
       </a>
 
-      <!-- Hamburger (mobile only) -->
-      <button id="nav-toggle" aria-label="Toggle menu" aria-expanded="false"
-              class="md:hidden flex flex-col justify-center items-center w-9 h-9 gap-1.5 rounded-lg hover:bg-white/8 transition-colors">
-        <span class="ham-line block w-5 h-0.5 bg-white/70 transition-all duration-300 origin-center"></span>
-        <span class="ham-line block w-5 h-0.5 bg-white/70 transition-all duration-300"></span>
-        <span class="ham-line block w-5 h-0.5 bg-white/70 transition-all duration-300 origin-center"></span>
+      <button id="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu"
+              class="lg:hidden flex items-center justify-center w-10 h-10 -mr-2 rounded-[6px] text-[var(--text-3)] hover:text-[var(--text)] transition-colors duration-150">
+        <svg class="icon-open" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path d="M3 5.5h14M3 10h14M3 14.5h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+        </svg>
+        <svg class="icon-close" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+        </svg>
       </button>
     </div>
   </div>
 </nav>
 
-<!-- Mobile menu overlay -->
-<div id="mobile-menu"
-     class="fixed inset-0 z-40 bg-background/95 backdrop-blur-xl flex flex-col items-center justify-center gap-6
-            opacity-0 pointer-events-none transition-all duration-300 md:hidden">
-  {links.map(l => (
-    <a href={l.href}
-       class="mobile-nav-link text-2xl font-semibold text-white/60 hover:text-white transition-colors duration-200 py-2">
-      {l.label}
-    </a>
-  ))}
-  <a href="https://wa.me/46730787990" target="_blank" rel="noopener noreferrer"
-     class="mt-4 inline-flex items-center gap-2 px-6 py-3 rounded-xl border border-cyan/30 text-cyan font-mono text-sm hover:bg-cyan/8 transition-all">
-    <span class="w-1.5 h-1.5 rounded-full bg-cyan animate-pulse"></span>
-    Let's talk
-  </a>
+<!-- Menu for small screens (hidden until the hamburger opens it) -->
+<div id="mobile-menu" class="fixed inset-0 z-40 bg-background overflow-y-auto lg:hidden">
+  <div class="min-h-full px-6 md:px-8 pt-24 pb-16">
+    <ul class="wrap border-t border-[var(--hairline)]">
+      {links.map((l) => (
+        <li class="border-b border-[var(--hairline)]">
+          <a href={l.href}
+             class="mobile-nav-link block py-4 text-lg font-medium text-[var(--text-3)] hover:text-[var(--text)] transition-colors duration-150">
+            {l.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+    <div class="wrap">
+      <a href={whatsappLink()} target="_blank" rel="noopener noreferrer"
+         class="mt-8 inline-flex items-center gap-2 px-5 py-2.5 rounded-[6px] border border-cyan/50 text-cyan font-semibold hover:border-cyan hover:bg-cyan/10 transition-colors duration-150">
+        <ChatIcon size={18} />
+        Chat on WhatsApp
+      </a>
+    </div>
+  </div>
 </div>
 
 <style>
+  nav { transition: background-color 0.15s, border-color 0.15s; border-bottom: 1px solid transparent; }
   nav.scrolled {
-    background: rgba(8,8,16,0.88);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border-bottom: 1px solid rgba(255,255,255,0.05);
-  }
-  nav.scrolled .nav-link.active {
-    color: #00B4D8;
+    background: var(--bg);
+    border-bottom-color: var(--hairline);
   }
 
-  #nav-toggle.open .ham-line:nth-child(1) { transform: translateY(8px) rotate(45deg); }
-  #nav-toggle.open .ham-line:nth-child(2) { opacity: 0; transform: scaleX(0); }
-  #nav-toggle.open .ham-line:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
-
-  #mobile-menu.open {
-    opacity: 1;
-    pointer-events: auto;
+  /* Active section: Paper label with a 2px cyan underline */
+  .nav-link.active,
+  .mobile-nav-link.active {
+    color: var(--text);
+    text-decoration: underline;
+    text-decoration-color: var(--cyan);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.55em;
   }
+
+  #nav-toggle .icon-close { display: none; }
+  #nav-toggle[aria-expanded="true"] .icon-open { display: none; }
+  #nav-toggle[aria-expanded="true"] .icon-close { display: block; }
+
+  /* visibility keeps the closed menu's links out of the tab order */
+  #mobile-menu { visibility: hidden; }
+  #mobile-menu.open { visibility: visible; }
 </style>
 
 <script>
-  const nav    = document.getElementById('nav');
-  const toggle = document.getElementById('nav-toggle');
-  const menu   = document.getElementById('mobile-menu');
+  // Elements are looked up on every page load so the nav keeps working after
+  // ClientRouter navigations (e.g. back from a blog post).
+  function onScroll() {
+    document.getElementById('nav')?.classList.toggle('scrolled', window.scrollY > 40);
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
 
-  // Scroll → nav background
-  window.addEventListener('scroll', () => {
-    nav?.classList.toggle('scrolled', window.scrollY > 40);
-  }, { passive: true });
-
-  // Hamburger toggle
-  function toggleMenu(open: boolean) {
-    toggle?.classList.toggle('open', open);
-    menu?.classList.toggle('open', open);
-    toggle?.setAttribute('aria-expanded', String(open));
-    document.body.style.overflow = open ? 'hidden' : '';
+  function isOpen() {
+    return document.getElementById('mobile-menu')?.classList.contains('open') ?? false;
   }
 
-  toggle?.addEventListener('click', () => {
-    const isOpen = menu?.classList.contains('open');
-    toggleMenu(!isOpen);
+  function setMenu(open: boolean, returnFocus = false) {
+    const toggle = document.getElementById('nav-toggle');
+    const menu   = document.getElementById('mobile-menu');
+    toggle?.setAttribute('aria-expanded', String(open));
+    toggle?.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    menu?.classList.toggle('open', open);
+    document.body.style.overflow = open ? 'hidden' : '';
+    // Keep focus inside the menu while it is open: the page behind it is inert.
+    const main = document.getElementById('main');
+    if (main) main.inert = open;
+    if (open) menu?.querySelector<HTMLElement>('a')?.focus();
+    else if (returnFocus) toggle?.focus();
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && isOpen()) setMenu(false, true);
   });
 
-  // Close on link click
-  menu?.querySelectorAll('a').forEach(a => {
-    a.addEventListener('click', () => toggleMenu(false));
+  // Close the menu if the window grows past the breakpoint while it is open.
+  window.matchMedia('(min-width: 1024px)').addEventListener('change', (e) => {
+    if (e.matches && isOpen()) setMenu(false);
   });
 
-  // Active nav link on scroll
-  document.addEventListener('astro:page-load', () => {
-    const sections  = document.querySelectorAll('section[id]');
-    const navLinks  = document.querySelectorAll('.nav-link');
-    const observer  = new IntersectionObserver((entries) => {
+  let observer: IntersectionObserver | undefined;
+
+  function init() {
+    onScroll();
+    if (isOpen()) setMenu(false);
+
+    const toggle = document.getElementById('nav-toggle');
+    const menu   = document.getElementById('mobile-menu');
+    if (toggle && !toggle.dataset.bound) {
+      toggle.dataset.bound = '1';
+      toggle.addEventListener('click', () => setMenu(!isOpen()));
+      menu?.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+    }
+
+    // Mark the link for the section in the middle of the screen.
+    observer?.disconnect();
+    const navLinks = document.querySelectorAll<HTMLElement>('.nav-link, .mobile-nav-link');
+    if (!navLinks.length) return;
+    observer = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          navLinks.forEach(l => l.classList.remove('active', '!text-cyan'));
-          document.querySelector(`.nav-link[href="#${entry.target.id}"]`)
-            ?.classList.add('active', '!text-cyan');
-        }
+        if (!entry.isIntersecting) return;
+        const href = `#${entry.target.id}`;
+        navLinks.forEach(l => {
+          const on = l.getAttribute('href') === href;
+          l.classList.toggle('active', on);
+          if (on) l.setAttribute('aria-current', 'true');
+          else l.removeAttribute('aria-current');
+        });
       });
-    }, { threshold: 0.15 });
-    sections.forEach(s => observer.observe(s));
-  });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    document.querySelectorAll('section[id]').forEach(s => observer?.observe(s));
+  }
+
+  document.addEventListener('astro:page-load', init);
 </script>

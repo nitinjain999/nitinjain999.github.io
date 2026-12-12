@@ -1,0 +1,99 @@
+---
+// Three short case stories. Facts come only from the "Case stories" list in
+// docs/superpowers/specs/2026-12-12-site-humanise-design.md.
+type Story = {
+  title: string;
+  context: string;
+  problem: string;
+  did: string;
+  changed: string;
+  tags: string[];
+};
+
+const stories: Story[] = [
+  {
+    title: 'Getting kubectl out of production',
+    context: 'ATG, 2019 to 2021',
+    problem:
+      'Teams were moving off legacy infrastructure onto OpenShift 3, and changes went into the clusters by hand with kubectl.',
+    did:
+      'I set up Flux CD so Git held the cluster state and Flux applied it, and built CI/CD from commit to cluster with quality and security gates. I also rolled out Dynatrace for full-stack monitoring and SLOs. To help teams self-serve, I ran workshops and paired with developers.',
+    changed:
+      'Manual kubectl applies in production stopped, and the betting and racing workloads held 99.999% uptime.',
+    tags: ['OpenShift 3', 'Flux CD', 'CI/CD', 'Dynatrace'],
+  },
+  {
+    title: 'New AWS accounts in minutes',
+    context: 'Landing zone, 40+ AWS accounts',
+    problem: 'Getting a new AWS account in the organisation meant raising a ticket.',
+    did:
+      'We wrote our own Terraform modules for the landing zone: AWS Organizations and SCPs, and Transit Gateway for networking. I turned on Security Hub, GuardDuty and Config rules for the whole organisation and used OIDC instead of static keys.',
+    changed: 'A new account now arrives in minutes through Terraform account vending.',
+    tags: ['Terraform modules', 'AWS Organizations', 'Transit Gateway', 'OIDC'],
+  },
+  {
+    title: 'Cloud bills for three Nordic enterprises',
+    context: 'AWS, Senior TAM, 2021 to 2023',
+    problem:
+      'As a technical account manager at AWS, I looked after three Nordic enterprises in logistics, telecom and gaming. All three ran critical workloads on AWS, so any cut to the bill had to leave performance alone.',
+    did:
+      'I ran FinOps programmes covering rightsizing, Savings Plans, Reserved Instance strategy and Compute Optimizer, and paired them with Well-Architected reviews and remediation roadmaps.',
+    changed:
+      'Annual costs came down without giving up performance, and the engineering leads adopted the roadmaps.',
+    tags: ['FinOps', 'Savings Plans', 'Compute Optimizer', 'Well-Architected'],
+  },
+];
+
+const parts: { label: string; key: 'problem' | 'did' | 'changed' }[] = [
+  { label: 'The problem', key: 'problem' },
+  { label: 'What I did', key: 'did' },
+  { label: 'What changed', key: 'changed' },
+];
+---
+<section id="stories" class="section" aria-labelledby="stories-title">
+  <div class="wrap section-grid">
+    <header class="section-head">
+      <h2 id="stories-title" class="section-title">A few problems I've worked on</h2>
+      <p class="section-lede">
+        Three pieces of platform and cloud work, in a bit more detail than a CV has room for.
+      </p>
+    </header>
+
+    <div class="section-body flex flex-col gap-6">
+      {stories.map((s, i) => (
+        <article class="card p-6" aria-labelledby={`story-${i + 1}-title`}>
+          <header>
+            <h3 id={`story-${i + 1}-title`} class="text-lg font-semibold leading-snug text-(--text)">{s.title}</h3>
+            <p class="mt-1 text-[0.95rem] text-(--text-3)">{s.context}</p>
+          </header>
+
+          <dl class="story-parts mt-5 grid gap-5 border-t border-(--hairline) pt-5">
+            {parts.map((p) => (
+              <div>
+                <dt class="mb-1 text-[0.9rem] font-semibold text-(--text-3)">{p.label}</dt>
+                <dd class="m-0 text-base leading-[1.7] text-(--text-2)">{s[p.key]}</dd>
+              </div>
+            ))}
+          </dl>
+
+          <ul class="mt-6 flex flex-wrap gap-2" aria-label="Tools used">
+            {s.tags.map((t) => <li class="tag">{t}</li>)}
+          </ul>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  /* The steps sit side by side once each column has room for a readable line. Inside the
+     8-column section body, lg (1024px) leaves about 160px per column, so the split starts
+     at xl (1280px) and the longer "What I did" step gets more of the width. */
+  @media (min-width: 1280px) {
+    .story-parts {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1fr);
+      column-gap: 1.75rem;
+    }
+    .story-parts dd { font-size: 0.95rem; line-height: 1.65; }
+  }
+</style>

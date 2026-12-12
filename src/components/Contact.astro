@@ -1,111 +1,157 @@
 ---
+import ChatIcon from './ChatIcon.astro';
+import { whatsappLink } from '../lib/whatsapp';
+
+const fieldClass = 'w-full bg-[color:var(--bg)] border border-[color:var(--hairline)] rounded-md px-4 py-3 text-[0.95rem] text-[color:var(--text)] placeholder:text-[color:var(--text-3)] focus:border-cyan transition-colors';
+const labelClass = 'block text-sm font-medium mb-2';
+const footLink = 'underline decoration-[color:var(--hairline)] underline-offset-4 hover:text-cyan hover:decoration-cyan transition-colors';
 ---
-<section id="contact" class="relative py-28 px-6 overflow-hidden">
-  <div class="glow-blob w-[500px] h-[400px] bg-cyan/8 -bottom-20 right-0" style="position:absolute;"></div>
+<section id="contact" class="section" aria-labelledby="contact-title">
+  <div class="wrap">
+    <div class="section-grid">
+      <header class="section-head">
+        <h2 id="contact-title" class="section-title">Get in touch</h2>
+        <div class="section-lede space-y-4">
+          <p>
+            I'm open to new projects. I can help with EKS, Terraform, GitOps, security guardrails
+            and AWS landing zones, or review a platform you already run and tell you what I'd
+            change.
+          </p>
+          <p>
+            Write a few lines about your setup and the problem. I read every message and reply
+            myself. If you're hiring, the same form works, or you can find me on
+            <a href="https://www.linkedin.com/in/nitinjain999/" target="_blank" rel="noopener" class="link">LinkedIn</a>.
+          </p>
+        </div>
+      </header>
 
-  <div class="relative max-w-3xl mx-auto">
-    <div class="contact-card opacity-0 relative overflow-hidden rounded-3xl border border-white/8 bg-white/[0.03] p-10 md:p-14">
-      <!-- Gradient border shimmer -->
-      <div class="absolute inset-0 rounded-3xl pointer-events-none"
-           style="background: linear-gradient(135deg, rgba(0,180,216,0.06) 0%, transparent 50%, rgba(99,102,241,0.06) 100%);"></div>
+      <div class="section-body">
+        <div class="card p-6 md:p-8 mb-12">
+          <h3 class="text-[1.0625rem] font-semibold tracking-tight">Chat on WhatsApp</h3>
+          <p class="mt-2 text-(--text-2) max-w-[52ch]">
+            The quickest way to reach me. The button opens WhatsApp with a short hello
+            that you can change before you send it.
+          </p>
+          <a href={whatsappLink()} target="_blank" rel="noopener noreferrer"
+             class="btn btn-primary mt-5 w-full sm:w-auto">
+            <ChatIcon size={18} />
+            Open WhatsApp
+          </a>
+        </div>
 
-      <div class="text-center mb-10">
-        <p class="eyebrow mb-4">Let's work together</p>
-        <h2 class="section-title mb-5">
-          Have a platform <span class="grad-text">challenge?</span>
-        </h2>
-        <p class="text-white/50 leading-relaxed max-w-lg mx-auto text-base">
-          Most cloud platforms are unnecessarily complex. Manual processes, undocumented
-          systems, 3am alerts — that's an engineering failure, not bad luck. I fix it.
-          EKS, Terraform, GitOps, security, architecture. Hard problems only.
+        <h3 class="text-[1.0625rem] font-semibold tracking-tight mb-4">Reach me directly</h3>
+        <dl class="meta">
+          <dt>Email</dt>
+          <dd><a href="mailto:nitin.solna@gmail.com" class="link">nitin.solna@gmail.com</a></dd>
+          <dt>WhatsApp</dt>
+          <dd><a href={whatsappLink()} target="_blank" rel="noopener noreferrer" class="link">+46 730 787 990</a></dd>
+          <dt>LinkedIn</dt>
+          <dd><a href="https://www.linkedin.com/in/nitinjain999/" target="_blank" rel="noopener noreferrer" class="link">linkedin.com/in/nitinjain999</a></dd>
+          <dt>GitHub</dt>
+          <dd><a href="https://github.com/nitinjain999" target="_blank" rel="noopener noreferrer" class="link">github.com/nitinjain999</a></dd>
+          <dt>Phone</dt>
+          <dd><a href="tel:+46730787990" class="link">+46 730 787 990</a></dd>
+        </dl>
+
+        <h3 class="text-[1.0625rem] font-semibold tracking-tight mt-12 mb-4">Send a message</h3>
+        <div class="card p-6 md:p-8">
+          <!-- Contact form, sent through Web3Forms -->
+          <form id="contact-form"
+                action="https://api.web3forms.com/submit"
+                method="POST"
+                class="space-y-5 text-left">
+
+            <input type="hidden" name="access_key" value="ca1827cc-b7b0-45cd-9177-e53cb4042c5a" />
+            <input type="hidden" name="subject" value="New message from nitinjain999.github.io" />
+            <input type="checkbox" name="botcheck" class="hidden" style="display:none;" />
+
+            <div class="grid sm:grid-cols-2 gap-5">
+              <div>
+                <label for="contact-name" class={labelClass}>Name</label>
+                <input id="contact-name" type="text" name="name" required
+                       placeholder="Your name"
+                       class={fieldClass} />
+              </div>
+              <div>
+                <label for="contact-email" class={labelClass}>Email</label>
+                <input id="contact-email" type="email" name="email" required
+                       placeholder="you@company.com"
+                       class={fieldClass} />
+              </div>
+            </div>
+
+            <div>
+              <label for="contact-subject" class={labelClass}>What's it about?</label>
+              <input id="contact-subject" type="text" name="topic"
+                     placeholder="For example, an EKS upgrade or a platform review"
+                     class={fieldClass} />
+            </div>
+
+            <div>
+              <label for="contact-message" class={labelClass}>Message</label>
+              <textarea id="contact-message" name="message" required rows="5"
+                        placeholder="Your setup, the problem, and anything you've already tried"
+                        class={`${fieldClass} resize-y`}></textarea>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center gap-4 pt-1">
+              <button type="submit" id="contact-submit"
+                      class="btn btn-primary w-full sm:w-auto disabled:opacity-50 disabled:cursor-not-allowed">
+                <span id="submit-label">Send message</span>
+              </button>
+              <!-- Takes what's typed above into WhatsApp; without JavaScript it opens the plain hello -->
+              <a id="contact-whatsapp" href={whatsappLink()} target="_blank" rel="noopener noreferrer"
+                 class="btn btn-ghost w-full sm:w-auto">
+                <ChatIcon size={18} />
+                Send on WhatsApp instead
+              </a>
+            </div>
+            <p id="form-status" class="text-sm" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <footer class="mt-20 pt-8 border-t border-[color:var(--hairline)] text-sm text-[color:var(--text-3)] space-y-3">
+      <ul class="flex flex-wrap gap-x-6 gap-y-2">
+        <li>Stockholm, Sweden</li>
+        <li><a href="mailto:nitin.solna@gmail.com" class={footLink}>nitin.solna@gmail.com</a></li>
+        <li><a href="tel:+46730787990" class={footLink}>+46 730 787 990</a></li>
+        <li><a href={whatsappLink()} target="_blank" rel="noopener noreferrer" class={footLink}>WhatsApp</a></li>
+        <li><a href="https://github.com/nitinjain999" target="_blank" rel="noopener" class={footLink}>GitHub</a></li>
+        <li><a href="https://www.linkedin.com/in/nitinjain999/" target="_blank" rel="noopener" class={footLink}>LinkedIn</a></li>
+      </ul>
+      <div class="flex flex-col md:flex-row md:justify-between gap-x-6 gap-y-2">
+        <p>
+          Built with Astro and deployed to GitHub Pages by GitHub Actions.
+          <a href="https://github.com/nitinjain999/nitinjain999.github.io" target="_blank" rel="noopener noreferrer" class={footLink}>Source on GitHub</a>.
         </p>
+        <p class="flex-shrink-0">© 2026 Nitin Jain</p>
       </div>
-
-      <!-- Contact form — powered by Web3Forms -->
-      <!-- Replace YOUR_ACCESS_KEY with the key emailed to you from web3forms.com -->
-      <form id="contact-form"
-            action="https://api.web3forms.com/submit"
-            method="POST"
-            class="space-y-4 text-left">
-
-        <input type="hidden" name="access_key" value="ca1827cc-b7b0-45cd-9177-e53cb4042c5a" />
-        <input type="hidden" name="subject" value="New message from nitinjain999.github.io" />
-        <input type="checkbox" name="botcheck" class="hidden" style="display:none;" />
-
-        <div class="grid sm:grid-cols-2 gap-4">
-          <div>
-            <label for="contact-name" class="block text-xs font-mono text-white/40 mb-2 tracking-wider uppercase">Name</label>
-            <input id="contact-name" type="text" name="name" required
-                   placeholder="Your name"
-                   class="w-full bg-white/[0.04] border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder-white/20 focus:outline-none focus:border-cyan/40 focus:bg-white/[0.06] transition-all duration-200" />
-          </div>
-          <div>
-            <label for="contact-email" class="block text-xs font-mono text-white/40 mb-2 tracking-wider uppercase">Email</label>
-            <input id="contact-email" type="email" name="email" required
-                   placeholder="you@company.com"
-                   class="w-full bg-white/[0.04] border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder-white/20 focus:outline-none focus:border-cyan/40 focus:bg-white/[0.06] transition-all duration-200" />
-          </div>
-        </div>
-
-        <div>
-          <label for="contact-subject" class="block text-xs font-mono text-white/40 mb-2 tracking-wider uppercase">What's the problem?</label>
-          <input id="contact-subject" type="text" name="topic"
-                 placeholder="EKS migration, Terraform refactor, platform strategy..."
-                 class="w-full bg-white/[0.04] border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder-white/20 focus:outline-none focus:border-cyan/40 focus:bg-white/[0.06] transition-all duration-200" />
-        </div>
-
-        <div>
-          <label for="contact-message" class="block text-xs font-mono text-white/40 mb-2 tracking-wider uppercase">Details</label>
-          <textarea id="contact-message" name="message" required rows="4"
-                    placeholder="Tell me about your platform, the problem, and what you've tried..."
-                    class="w-full bg-white/[0.04] border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder-white/20 focus:outline-none focus:border-cyan/40 focus:bg-white/[0.06] transition-all duration-200 resize-none"></textarea>
-        </div>
-
-        <div class="flex flex-col sm:flex-row items-center gap-4 pt-2">
-          <button type="submit" id="contact-submit"
-                  class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-3.5 rounded-xl font-semibold text-sm text-black transition-all duration-200 hover:scale-105 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
-                  style="background: linear-gradient(135deg, #00B4D8, #6366f1);">
-            <span id="submit-label">Send message</span>
-            <svg id="submit-icon" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </button>
-          <p id="form-status" class="text-sm font-mono"></p>
-        </div>
-      </form>
-
-    </div>
-
-    <div class="mt-14 pt-8 border-t border-white/6 flex flex-col md:flex-row justify-between items-center gap-4 text-white/30 text-xs font-mono">
-      <div class="flex flex-wrap gap-x-5 gap-y-2 justify-center md:justify-start items-center">
-        <span>📍 Stockholm, Sweden</span>
-        <a href="mailto:nitin.solna@gmail.com" class="hover:text-cyan transition-colors">nitin.solna@gmail.com</a>
-        <a href="tel:+46730787990"             class="hover:text-cyan transition-colors">+46 730 787 990</a>
-        <a href="https://github.com/nitinjain999" target="_blank" rel="noopener" class="hover:text-cyan transition-colors">GitHub</a>
-        <a href="https://www.linkedin.com/in/nitinjain999/" target="_blank" rel="noopener" class="hover:text-cyan transition-colors">LinkedIn</a>
-      </div>
-      <span class="flex-shrink-0">© 2026 Nitin Jain</span>
-    </div>
+    </footer>
   </div>
 </section>
 
 <script>
-  import { gsap } from 'gsap';
-  import { ScrollTrigger } from 'gsap/ScrollTrigger';
-
-  let ctx: gsap.Context | undefined;
+  import { whatsappLink, whatsappMessage } from '../lib/whatsapp';
 
   function init() {
-    ctx?.revert();
-    ctx = gsap.context(() => {
-      gsap.registerPlugin(ScrollTrigger);
-      gsap.fromTo('.contact-card',
-        { opacity: 0, y: 40 },
-        { opacity: 1, y: 0, duration: 0.7, scrollTrigger: { trigger: '#contact', start: 'top 80%' } });
-    });
-
     const form = document.getElementById('contact-form') as HTMLFormElement | null;
+    const wa = document.getElementById('contact-whatsapp') as HTMLAnchorElement | null;
+
+    // Put the form's words into the WhatsApp link just before it opens.
+    // Nothing is sent anywhere until the visitor presses send in WhatsApp.
+    if (form && wa && !wa.dataset.bound) {
+      wa.dataset.bound = '1';
+      wa.addEventListener('click', () => {
+        const value = (name: string) =>
+          (form.elements.namedItem(name) as HTMLInputElement | HTMLTextAreaElement | null)?.value ?? '';
+        wa.href = whatsappLink(whatsappMessage(value('name'), value('topic'), value('message')));
+      });
+    }
+
     const submit = document.getElementById('contact-submit') as HTMLButtonElement | null;
     const label = document.getElementById('submit-label');
-    const icon = document.getElementById('submit-icon');
     const status = document.getElementById('form-status');
 
     if (!form) return;
@@ -116,7 +162,6 @@
 
       submit.disabled = true;
       label.textContent = 'Sending…';
-      if (icon) icon.style.display = 'none';
 
       try {
         const res = await fetch('https://api.web3forms.com/submit', {
@@ -128,18 +173,17 @@
 
         if (data.success) {
           form.reset();
-          label.textContent = 'Sent!';
-          status.textContent = 'Message received. I will get back to you shortly.';
-          status.className = 'text-sm font-mono text-cyan/80';
+          label.textContent = 'Sent';
+          status.textContent = "Thanks, I've got your message and will reply soon.";
+          status.className = 'text-sm text-cyan';
         } else {
           throw new Error('non-ok');
         }
       } catch {
         label.textContent = 'Send message';
-        if (icon) icon.style.display = '';
         submit.disabled = false;
-        status.textContent = 'Something went wrong. Try emailing nitin.solna@gmail.com directly.';
-        status.className = 'text-sm font-mono text-red-400/80';
+        status.textContent = "That didn't go through. Please email me at nitin.solna@gmail.com instead.";
+        status.className = 'text-sm text-red-400';
       }
     });
   }

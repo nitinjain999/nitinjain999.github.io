@@ -1,4 +1,5 @@
 docs/
+docs/superpowers/
 node_modules/
 dist/
 .astro/

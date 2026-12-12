@@ -1,9 +1,5 @@
 ---
-import '@fontsource/inter/400.css';
-import '@fontsource/inter/500.css';
-import '@fontsource/inter/600.css';
-import '@fontsource/inter/700.css';
-import '@fontsource/inter/800.css';
+import '@fontsource-variable/familjen-grotesk';
 import '@fontsource/fira-code/400.css';
 import '@fontsource/fira-code/500.css';
 import '../styles/global.css';
@@ -15,8 +11,8 @@ interface Props {
   ogImage?: string;
 }
 const {
-  title = 'Nitin Jain — Principal Platform Engineer',
-  description = 'I build the cloud platform that hundreds of engineers ship on every day.',
+  title = 'Nitin Jain, Principal Platform Engineer',
+  description = 'Nitin Jain, platform engineer in Stockholm. I build and run cloud platforms on AWS and Kubernetes.',
   ogImage = '/assets/photos/avatar.webp',
 } = Astro.props;
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
@@ -42,19 +38,14 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
     <ClientRouter />
   </head>
   <body class="bg-background text-white font-sans antialiased">
-    <!-- Scroll progress bar -->
-    <div id="scroll-progress" class="fixed top-0 left-0 h-[2px] z-[100] w-0 transition-none"
-         style="background: linear-gradient(90deg, #00B4D8, #6366f1);"></div>
+    <a href="#main" class="skip-link">Skip to content</a>
     <slot />
 
-    <!-- Visitor counter — bottom right -->
-    <div id="visit-counter" class="fixed bottom-5 right-5 z-50 flex items-center gap-2 px-3 py-1.5 rounded-full border border-white/8 bg-black/60 backdrop-blur-md text-[11px] font-mono text-white/40 opacity-0 transition-opacity duration-500">
-      <span class="w-1.5 h-1.5 rounded-full bg-cyan/60 animate-pulse inline-block flex-shrink-0"></span>
-      <span id="visit-count">—</span>
-      <span class="text-white/20">views</span>
-      <span class="text-white/15">·</span>
-      <span id="visit-flag"></span>
-      <span id="visit-country" class="text-white/30"></span>
+    <!-- Visitor counter, bottom right; hidden until both lookups answer -->
+    <div id="visit-counter" class="fixed bottom-5 right-5 z-50 flex items-center gap-2 px-3 py-1.5 rounded-full border border-(--hairline) bg-(--surface) text-[0.8rem] text-(--text-3) opacity-0 transition-opacity duration-500">
+      <span><span id="visit-count" class="tabular"></span> views</span>
+      <span id="visit-flag" aria-hidden="true"></span>
+      <span id="visit-country"></span>
     </div>
 
     <script>
@@ -87,81 +78,140 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 
 <style is:global>
   :root {
-    --cyan: #00B4D8;
-    --indigo: #6366f1;
-    --bg: #080810;
+    /* v3 palette: Ink, Slate, Line, Paper, Fog, Signal, Amber (see design spec) */
+    --cyan: #00B4D8;          /* Signal */
+    --bg: #080810;            /* Ink */
+    --surface: #10141F;       /* Slate */
+    --raised: #151A28;
+    --hairline: #26304A;      /* Line */
+    --text: #E9EDF5;          /* Paper */
+    --text-2: #C9D0DD;
+    --text-3: #A3ADC2;        /* Fog */
+    --amber: #F5A524;
+    --ok: #3fb950;
+    --sans: 'Familjen Grotesk Variable', system-ui, sans-serif;
+    --mono: 'Fira Code', ui-monospace, monospace;
   }
 
   html { background-color: var(--bg); }
+  body { color: var(--text); font-family: var(--sans); }
+  .tabular { font-variant-numeric: tabular-nums; }
 
   ::selection { background: var(--cyan); color: #000; }
 
-  ::-webkit-scrollbar { width: 4px; }
-  ::-webkit-scrollbar-track { background: #080810; }
-  ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #00B4D8, #6366f1); border-radius: 2px; }
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 3px; }
 
-  /* Glass card */
-  .glass {
-    background: rgba(255,255,255,0.03);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(255,255,255,0.07);
-    border-radius: 16px;
-    transition: border-color 0.25s, box-shadow 0.25s, transform 0.25s;
-  }
-  .glass:hover {
-    border-color: rgba(0,180,216,0.25);
-    box-shadow: 0 0 32px rgba(0,180,216,0.08), 0 8px 32px rgba(0,0,0,0.4);
-    transform: translateY(-2px);
-  }
+  :focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
 
-  /* Gradient text utility */
-  .grad-text {
-    background: linear-gradient(135deg, #00B4D8 0%, #6366f1 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+  /* Shared building blocks for every section (see docs/superpowers/specs). */
+  .skip-link {
+    position: absolute; left: 1rem; top: -4rem; z-index: 200;
+    background: var(--cyan); color: #04121a; font-weight: 600;
+    padding: 0.5rem 0.9rem; border-radius: 8px;
   }
+  .skip-link:focus { top: 1rem; }
 
-  /* Eyebrow label above section headings */
-  .eyebrow {
-    font-size: clamp(0.65rem, 0.9vw, 0.75rem);
-    font-family: 'Fira Code', monospace;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: #00B4D8;
-    opacity: 0.8;
+  .section { position: relative; padding: 5rem 1.5rem; }
+  @media (min-width: 768px) { .section { padding: 6.5rem 2rem; } }
+  .section + .section { border-top: 1px solid var(--hairline); }
+
+  /* Numbered section layout: head in 4 columns (sticky), body in 8, stacked on mobile. */
+  .section-grid { display: grid; gap: 2.5rem; }
+  @media (min-width: 1024px) {
+    .section-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 3rem; }
+    .section-grid > .section-head { grid-column: span 4 / span 4; position: sticky; top: 6rem; align-self: start; }
+    .section-grid > .section-body { grid-column: span 8 / span 8; min-width: 0; }
+  }
+  .section-head .section-lede { margin-top: 1rem; font-size: 1rem; }
+
+  .display {
+    font-size: clamp(2.75rem, 6vw, 4.5rem);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 0.98;
+    color: var(--text);
   }
 
-  /* Section heading standard */
+  .wrap { max-width: 72rem; margin-inline: auto; }
+
   .section-title {
-    font-size: clamp(2rem, 4.5vw, 3rem);
-    font-weight: 800;
-    letter-spacing: -0.03em;
-    line-height: 1.1;
+    font-size: clamp(1.75rem, 3.2vw, 2.4rem);
+    font-weight: 650;
+    letter-spacing: -0.025em;
+    line-height: 1.12;
+    color: var(--text);
   }
 
-  /* Ambient glow blobs behind sections */
-  .glow-blob {
-    position: absolute;
-    border-radius: 50%;
-    filter: blur(80px);
-    pointer-events: none;
-    z-index: 0;
+  .section-lede {
+    color: var(--text-2);
+    font-size: 1.05rem;
+    line-height: 1.7;
+    max-width: 40rem;
   }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-radius: 10px;
+  }
+  a.card { transition: border-color 0.15s; }
+  a.card:hover { border-color: rgba(0,180,216,0.4); }
+
+  /* Mono key/value list: <dl class="meta"><dt>role</dt><dd>…</dd></dl> */
+  .meta {
+    display: grid; grid-template-columns: max-content 1fr; gap: 0.5rem 1.5rem;
+    font-size: 0.95rem; line-height: 1.5;
+  }
+  .meta dt { color: var(--text-3); }
+  .meta dd { color: var(--text); margin: 0; }
+
+  .status-dot {
+    display: inline-block; width: 0.5rem; height: 0.5rem; border-radius: 999px;
+    background: var(--ok); box-shadow: 0 0 0 3px rgba(63,185,80,0.18);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.3rem;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    line-height: 1.2;
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+  }
+  .btn-primary { background: var(--cyan); color: #04121a; }
+  .btn-primary:hover { background: #3fcbe6; }
+  .btn-ghost { border: 1px solid rgba(255,255,255,0.2); color: rgba(255,255,255,0.88); }
+  .btn-ghost:hover { border-color: var(--cyan); color: #fff; }
+
+  .tag {
+    display: inline-block;
+    font-size: 0.82rem;
+    font-weight: 500;
+    padding: 0.22rem 0.7rem;
+    border-radius: 999px;
+    border: 1px solid var(--hairline);
+    color: var(--text-2);
+    background: var(--surface);
+  }
+
+  .link {
+    color: var(--cyan); text-decoration: underline; text-decoration-thickness: 1px;
+    text-underline-offset: 3px; text-decoration-color: rgba(0,180,216,0.45);
+  }
+  .link:hover { text-decoration-color: currentColor; }
 
   @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto !important; }
     *, *::before, *::after {
       animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
     }
   }
 </style>
-
-<script>
-  const bar = document.getElementById('scroll-progress');
-  window.addEventListener('scroll', () => {
-    const pct = window.scrollY / (document.documentElement.scrollHeight - window.innerHeight) * 100;
-    if (bar) bar.style.width = pct + '%';
-  }, { passive: true });
-</script>

@@ -90,14 +90,14 @@ I've designed and operated multi-cloud landing zones at org scale — not as a c
 
 | | |
 |----------|---------------|
-| **AWS** | 40+ account org with Control Tower, SCPs, and AWS Organizations. Centralised networking via Transit Gateway. Security Hub, GuardDuty, Config Rules enforced org-wide. Account vending via Terraform — new accounts in minutes, not tickets. |
+| **AWS** | 40+ account org on AWS Organizations and SCPs, built from custom Terraform modules my team wrote. Centralised networking via Transit Gateway. Security Hub, GuardDuty and Config rules enforced org-wide. Account vending via Terraform, new accounts in minutes, not tickets. |
 | **Azure** | Management Group hierarchy, Policy initiatives at scale, Azure Landing Zone accelerator patterns. Hub-spoke networking with Azure Firewall. Entra ID integration and PIM for just-in-time access. |
 | **Identity** | OIDC everywhere — GitHub Actions, EKS, Azure Workload Identity. No static credentials. No exceptions. IAM roles scoped per workload, not per team. |
 | **Networking** | VPC design that doesn't paint you into a corner. IPAM before you run out of `/16`s. PrivateLink over public endpoints. DNS that doesn't lie to you. |
 | **Guardrails** | SCPs and Azure Policy that say no before a developer can say yes. Preventive > detective > reactive. |
 
 <p align="left">
-  <img src="https://img.shields.io/badge/AWS_Control_Tower-FF9900?style=for-the-badge&logo=amazonaws&logoColor=white" />
+  <img src="https://img.shields.io/badge/Terraform-7B42BC?style=for-the-badge&logo=terraform&logoColor=white" />
   <img src="https://img.shields.io/badge/Azure_Landing_Zone-0078D4?style=for-the-badge&logo=microsoftazure&logoColor=white" />
   <img src="https://img.shields.io/badge/AWS_Organizations-FF9900?style=for-the-badge&logo=amazonaws&logoColor=white" />
   <img src="https://img.shields.io/badge/Transit_Gateway-FF9900?style=for-the-badge&logo=amazonaws&logoColor=white" />

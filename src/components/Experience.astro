@@ -1,21 +1,26 @@
 ---
-import ExperienceTabs from './ExperienceTabs.svelte';
+// Static timeline, no client JS: every role is in the HTML so it can be scanned and searched.
+// Roles marked `earlier` render as compact one-liners under "Earlier".
+type Role = {
+  title: string;
+  company: string;
+  period: string;
+  location: string;
+  bullets: string[];
+  earlier?: boolean;
+};
 
-const roles = [
+const roles: Role[] = [
   {
     title: 'Senior Technical Account Manager',
     company: 'Amazon Web Services (AWS)',
     period: 'Jun 2021 – May 2023',
     location: 'Stockholm, Sweden',
-    logo: 'aws',
     bullets: [
-      'Sole TAM for three of the largest Nordic enterprises spanning logistics, telecom, and gaming, each running mission-critical workloads on AWS at scale.',
-      'Led FinOps programmes across all three accounts: rightsizing, Savings Plans, Reserved Instance strategy, and Compute Optimizer adoption, driving significant annual cost reductions without sacrificing performance.',
-      'Delivered Well-Architected Framework Reviews across reliability, security, cost, and performance pillars; produced remediation roadmaps adopted by engineering leads.',
-      'Owned monthly Operational Reviews tracking SLO burn, incident trends, and open risks, presenting board-level summaries to CTO and VP Engineering stakeholders.',
-      'Led P1 and P2 incident management: coordinated AWS service teams, maintained customer communication under pressure, and authored post-incident reports with root-cause analysis and prevention plans.',
-      'Managed executive escalations end-to-end, engaged AWS engineering leadership, drove resolution SLAs, and rebuilt customer confidence after critical outages.',
-      'Guided architecture decisions across EKS, serverless, and IaC adoption; translated business requirements into AWS reference architectures reviewed by Solutions Architects.',
+      'Sole TAM for three large Nordic enterprises in logistics, telecom and gaming, all running critical workloads on AWS.',
+      'Ran FinOps programmes for all three: rightsizing, Savings Plans, Reserved Instance strategy and Compute Optimizer. Annual costs came down and performance held.',
+      'Ran Well-Architected reviews across reliability, security, cost and performance, and wrote remediation roadmaps that the engineering leads adopted.',
+      'Handled P1 and P2 incidents and executive escalations: brought in the AWS service teams, kept the customer informed and wrote post-incident reports with root cause and prevention plans.',
     ],
   },
   {
@@ -23,78 +28,141 @@ const roles = [
     company: 'ATG (Aktiebolaget Trav och Galopp)',
     period: 'Apr 2019 – May 2021',
     location: 'Stockholm, Sweden',
-    logo: 'atg',
     bullets: [
-      'Drove OpenShift 3 adoption across the engineering organisation: designed the container platform strategy, onboarded development teams, and built internal standards for workload migration from legacy infrastructure.',
-      'Established GitOps delivery using FluxCD; Git became the single source of truth for all cluster state, eliminating manual kubectl applies in production.',
-      'Built CI/CD pipelines from commit to cluster, integrating code quality gates, security scanning, and automated rollouts via Flux.',
-      'Deployed and owned Dynatrace across the platform; configured full-stack observability, anomaly detection, and SLO tracking, maintaining 99.999% uptime on betting and racing workloads.',
-      'Led cloud adoption in parallel with the OpenShift programme, helped teams move workloads to AWS, and defined cloud-ready architecture patterns bridging on-prem and cloud operations.',
-      'Mentored trainees and new joiners in DevOps practices, container fundamentals, and GitOps workflows; ran internal workshops and paired directly with developers during onboarding.',
-      'Acted as the go-to platform advisor for developers, unblocking teams on OpenShift, Helm, and Flux and driving a culture of self-service platform adoption.',
+      'Brought OpenShift 3 into the engineering organisation and moved the development teams onto it, with written standards for migrating workloads off legacy infrastructure.',
+      'Set up GitOps with Flux CD and CI/CD from commit to cluster, with quality gates and security scanning. Git became the single source of truth for cluster state, and manual kubectl applies in production stopped.',
+      'Deployed and ran Dynatrace for full-stack monitoring, anomaly detection and SLO tracking. Betting and racing workloads held 99.999% uptime.',
+      'Mentored trainees and new joiners, and paired with developers in workshops and onboarding so their teams could use OpenShift, Helm and Flux on their own.',
     ],
   },
   {
-    title: 'Solution Architect · Senior Solution Integrator',
+    title: 'Solution Architect, Senior Solution Integrator',
     company: 'Ericsson Group',
     period: 'Jan 2012 – Apr 2019',
-    location: 'Stockholm, Sweden / Gurgaon, India',
-    logo: 'ericsson',
+    location: 'Gurgaon, India, then Stockholm, Sweden',
     bullets: [
-      'Led IoT Orchestration and Accelerator platform integration across AWS, Azure, and OpenStack; delivered end-to-end IoT device provisioning, data collection, analytics, and service enablement for enterprise customers across SaaS, IaaS, and PaaS deployment models.',
-      'Designed and delivered a Private Cloudified LTE-in-a-Box solution, enabling operators to spin up a full LTE network stack in a single system for rapid trials; built the CI/CD automation using SaltStack, Ansible, Jenkins, and shell scripting on RedHat Linux.',
-      'Architected and deployed Traffic Optimisation solutions for STC (Saudi Arabia) and Swisscom (Switzerland); performed customer traffic profiling and solution tuning to maximise compression and throughput on live mobile networks.',
-      'Deployed and acceptance-tested Traffic Optimisation at Digi Malaysia, integrating the Ericsson Cloud Environment with optimisation components and conducting full traffic profiling and solution validation.',
-      'Led end-to-end integration of a Multi-Screen TV and Video on Demand platform for Bharti India: subscriber management, channel management, VOD, transcoding, encryption, CDN delivery, and consumption across STBs, iOS, and Android.',
-      'Delivered Multiscreen POC and CDN expansion for Bharti, coordinating third-party integrations including Envivio, Edgeware, Verimatrix DRM, OpenStream middleware, and HLS streaming origin infrastructure.',
-      'Installed and integrated a Multi-Screen Middleware lab trial system for TELUS, acting as both Solution Integrator and Solution Architect through concept to delivery.',
-      'Represented Ericsson at IBC and Mobile World Congress as a live demo engineer, showcasing platform capabilities to global operators and technology partners.',
+      'Integrated the IoT Orchestration and Accelerator platform on AWS, Azure and OpenStack: device provisioning, data collection, analytics and service enablement for enterprise customers.',
+      'Designed a private-cloud LTE-in-a-box that let operators run a full LTE stack on one system for quick trials, and built its CI/CD with SaltStack, Ansible and Jenkins on Red Hat Linux.',
+      'Deployed traffic optimisation for STC in Saudi Arabia, Swisscom in Switzerland and Digi in Malaysia, profiling live mobile traffic and tuning for compression and throughput.',
+      'Integrated multiscreen TV and video on demand for Bharti in India and a middleware lab trial for TELUS. Ran live demos at IBC and Mobile World Congress.',
     ],
   },
   {
     title: 'Team Lead, IPTV Operations',
     company: 'Alcatel-Lucent Managed Services',
     period: '2010 – 2011',
-    location: '—',
-    logo: 'alcatel',
-    bullets: ['Led IPTV operations and managed service delivery for enterprise clients.'],
+    location: 'India',
+    earlier: true,
+    bullets: ['Led the IPTV operations team and the managed service for enterprise clients.'],
   },
   {
     title: 'Engineer, IPTV Services',
     company: 'Smart Digivision',
     period: '2008 – 2010',
-    location: '—',
-    logo: null,
-    bullets: ['Delivered IPTV engineering and integrations.'],
+    location: 'India',
+    earlier: true,
+    bullets: ['Worked on IPTV engineering and integrations. This was my first job in the industry.'],
   },
 ];
+
+const timeline = roles.filter((r) => !r.earlier);
+const earlier = roles.filter((r) => r.earlier);
 ---
-<section id="experience" class="py-24 px-6 max-w-6xl mx-auto">
-  <div class="text-center mb-16">
-    <p class="eyebrow mb-3 opacity-0 exp-eyebrow">Career</p>
-    <h2 class="section-title text-white opacity-0 exp-heading">Experience</h2>
-  </div>
-  <div class="exp-body opacity-0">
-    <ExperienceTabs {roles} client:visible />
+<section id="experience" class="section" aria-labelledby="experience-title">
+  <div class="wrap section-grid">
+    <header class="section-head">
+      <h2 id="experience-title" class="section-title">Experience</h2>
+      <p class="section-lede">Every role since my first job in 2008, newest first.</p>
+    </header>
+
+    <div class="section-body">
+      <ol class="timeline">
+        {timeline.map((r) => (
+          <li class="tl-item">
+            <span class="tl-dot" aria-hidden="true"></span>
+            <h3 class="text-lg font-semibold leading-snug text-(--text)">{r.title}</h3>
+            <p class="tl-date tabular text-[0.9rem] text-(--text-3)">{r.period}</p>
+            <p class="mt-1 flex flex-wrap gap-x-3 text-[0.95rem]">
+              <span class="font-medium text-cyan">{r.company}</span><span class="sr-only">, </span>
+              <span class="text-(--text-3)">{r.location}</span>
+            </p>
+            <ul class="mt-4 max-w-[68ch] list-disc space-y-2 pl-5 text-[0.95rem] leading-[1.7] text-(--text-2) marker:text-(--text-3)/50">
+              {r.bullets.map((b) => <li>{b}</li>)}
+            </ul>
+          </li>
+        ))}
+      </ol>
+
+      <div class="mt-12 border-t border-(--hairline) pt-8">
+        <h3 class="mb-5 text-[0.95rem] font-semibold text-(--text-3)">Earlier</h3>
+        <ul class="space-y-5">
+          {earlier.map((r) => (
+            <li class="tl-row">
+              <p class="text-[0.95rem] leading-snug text-(--text-2)">
+                <span class="font-semibold text-(--text)">{r.title}</span> at{' '}
+                <span class="text-cyan">{r.company}</span>, {r.location}
+              </p>
+              <p class="tl-date tabular text-[0.9rem] text-(--text-3)">{r.period}</p>
+              <p class="mt-1 max-w-[68ch] text-[0.95rem] leading-[1.7] text-(--text-2)">{r.bullets[0]}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
   </div>
 </section>
 
-<script>
-  import { gsap } from 'gsap';
-  import { ScrollTrigger } from 'gsap/ScrollTrigger';
-
-  let ctx: gsap.Context | undefined;
-
-  function init() {
-    ctx?.revert();
-    ctx = gsap.context(() => {
-      gsap.registerPlugin(ScrollTrigger);
-      const st = { trigger: '#experience', start: 'top 75%' };
-      gsap.fromTo('.exp-eyebrow', { opacity: 0, y: 15 }, { opacity: 1, y: 0, duration: 0.5, scrollTrigger: { ...st, start: 'top 80%' } });
-      gsap.fromTo('.exp-heading', { opacity: 0, y: 25 }, { opacity: 1, y: 0, duration: 0.6, delay: 0.05, scrollTrigger: { ...st, start: 'top 80%' } });
-      gsap.fromTo('.exp-body',    { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.7, scrollTrigger: st });
-    });
+<style>
+  /* Mobile: rail on the left, date under the title.
+     md+: date column on the left, 1px rail with a cyan dot per role, content on the right. */
+  .timeline, .tl-row {
+    --date-col: 9rem;
+    --rail-x: 4.5px;               /* centre of the rail */
+    --content-x: 1.75rem;          /* where titles start */
+    --first-line: 1.55rem;         /* h3 line box: 1.125rem x 1.375 */
   }
+  .tl-item {
+    position: relative;
+    padding: 0 0 2.75rem var(--content-x);
+  }
+  .tl-item:last-child { padding-bottom: 0; }
+  .tl-item::before {
+    content: '';
+    position: absolute;
+    left: calc(var(--rail-x) - 0.5px);
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--hairline);
+  }
+  .tl-item:first-child::before { top: calc(var(--first-line) / 2); }
+  .tl-dot {
+    position: absolute;
+    left: calc(var(--rail-x) - 4.5px);
+    top: calc(var(--first-line) / 2 - 4.5px);
+    width: 9px;
+    height: 9px;
+    border-radius: 999px;
+    background: var(--cyan);
+    box-shadow: 0 0 0 4px var(--bg);
+  }
+  .tl-date { margin-top: 0.2rem; }
+  .tl-row { position: relative; }
 
-  document.addEventListener('astro:page-load', init);
-</script>
+  @media (min-width: 768px) {
+    .timeline, .tl-row {
+      --rail-x: calc(var(--date-col) + 1.25rem);
+      --content-x: calc(var(--date-col) + 2.5rem);
+    }
+    .tl-row { padding-left: var(--content-x); }
+    .tl-date {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: var(--date-col);
+      margin: 0;
+      line-height: var(--first-line);
+    }
+    .tl-row .tl-date { line-height: calc(0.95rem * 1.375); }
+  }
+</style>

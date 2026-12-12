@@ -1,0 +1,463 @@
+---
+/**
+ * "The platform I run": the hero's system map.
+ *
+ * Hand-built inline SVG, no JavaScript. The same content is drawn twice:
+ * a wide layout for the hero column and a tall one for phones. A container
+ * query shows one of them; the other is display:none, which also takes its
+ * links out of the tab order and the accessibility tree.
+ *
+ * Motion (the page's one orchestrated moment): edges draw in once, then a
+ * dot travels PR -> Git -> Flux -> EKS. Under prefers-reduced-motion
+ * everything is drawn and still.
+ */
+
+type Pt = [number, number];
+type Box = { x: number; y: number; w: number; h: number };
+type TextLine = { t: string; c: 'lbl' | 'note' | 'code' };
+type Part = { lines: TextLine[]; href?: string; aria?: string; amber?: boolean };
+type Edge = {
+  pts: Pt[];
+  delay: number;
+  main?: boolean; // the delivery path PR -> Git -> Flux -> EKS
+  label?: string[];
+  at?: Pt; // label anchor: x, and the vertical centre of the label
+  anchor?: 'start' | 'middle' | 'end';
+};
+type Layout = {
+  id: 'd' | 'v';
+  size: [number, number];
+  boxes: Record<string, Box>;
+  org: Box;
+  orgText: Pt; // x and first baseline of the AWS Organizations text
+  eks: Box;
+  edges: Edge[];
+  dot: { at: Pt; path: string; dur: number };
+};
+
+const POST = {
+  gitops: '/blog/getting-kubectl-out-of-production',
+  keda: '/blog/keda-scaling-deep-dive',
+  vending: '/blog/account-vending-in-minutes',
+  paging: '/blog/page-on-symptoms',
+  skills: '/blog/platform-skills-2-0',
+  guardrails: '#build',
+};
+
+// What each part says and where it links. Shared by both layouts.
+const parts: Record<string, Part> = {
+  engineer: { lines: [{ t: 'Engineer', c: 'lbl' }] },
+  claude: {
+    lines: [{ t: 'Claude Code', c: 'lbl' }, { t: 'platform-skills', c: 'code' }],
+    href: POST.skills,
+    aria: 'Claude Code with platform-skills: about platform-skills 2.0',
+  },
+  pr: {
+    lines: [{ t: 'Pull request', c: 'lbl' }, { t: 'review, lint, policy, security scan', c: 'note' }],
+    href: POST.gitops,
+    aria: 'Pull request checks: how I took kubectl out of production',
+    amber: true,
+  },
+  git: {
+    lines: [{ t: 'Git', c: 'lbl' }, { t: 'source of truth', c: 'note' }],
+    href: POST.gitops,
+    aria: 'Git as the source of truth: how I took kubectl out of production',
+  },
+  flux: {
+    lines: [{ t: 'Flux', c: 'lbl' }, { t: 'GitRepository', c: 'code' }, { t: 'Kustomization', c: 'code' }],
+    href: POST.gitops,
+    aria: 'Flux: how I took kubectl out of production',
+  },
+  kyverno: {
+    lines: [{ t: 'Kyverno / OPA', c: 'lbl' }, { t: 'ClusterPolicy', c: 'code' }],
+    href: POST.guardrails,
+    aria: 'Kyverno and OPA: the guardrails I build',
+    amber: true,
+  },
+  keda: {
+    lines: [{ t: 'KEDA', c: 'lbl' }, { t: 'ScaledObject', c: 'code' }],
+    href: POST.keda,
+    aria: 'KEDA: my deep dive on event-driven scaling',
+  },
+  linkerd: { lines: [{ t: 'Linkerd', c: 'lbl' }, { t: 'mTLS service mesh', c: 'note' }] },
+  terraform: {
+    lines: [{ t: 'Terraform', c: 'lbl' }, { t: 'aws_organizations_account', c: 'code' }],
+    href: POST.vending,
+    aria: 'Terraform: account vending in minutes',
+  },
+  gha: { lines: [{ t: 'GitHub Actions', c: 'lbl' }, { t: 'OIDC, no static keys', c: 'note' }] },
+  datadog: {
+    lines: [{ t: 'Datadog / Dynatrace', c: 'lbl' }],
+    href: POST.paging,
+    aria: 'Datadog and Dynatrace: why I page on symptoms',
+  },
+  oncall: {
+    lines: [{ t: 'On-call', c: 'lbl' }],
+    href: POST.paging,
+    aria: 'On-call: why I page on symptoms',
+  },
+};
+
+// Linked parts in reading order (this is the tab order); the rest are drawn as plain boxes.
+const linked = ['claude', 'pr', 'git', 'flux', 'kyverno', 'keda', 'terraform', 'org', 'datadog', 'oncall'];
+const plain = ['engineer', 'gha', 'linkerd'];
+
+const desktop: Layout = {
+  id: 'd',
+  size: [600, 576],
+  boxes: {
+    engineer: { x: 0, y: 8, w: 96, h: 40 },
+    pr: { x: 136, y: 0, w: 192, h: 56 },
+    git: { x: 440, y: 0, w: 160, h: 56 },
+    claude: { x: 0, y: 72, w: 132, h: 56 },
+    terraform: { x: 0, y: 160, w: 208, h: 56 },
+    kyverno: { x: 236, y: 160, w: 128, h: 56 },
+    flux: { x: 440, y: 160, w: 160, h: 72 },
+    gha: { x: 0, y: 256, w: 128, h: 56 },
+    keda: { x: 252, y: 398, w: 148, h: 56 },
+    linkerd: { x: 412, y: 398, w: 160, h: 56 },
+    datadog: { x: 440, y: 536, w: 160, h: 40 },
+    oncall: { x: 236, y: 536, w: 80, h: 40 },
+  },
+  org: { x: 0, y: 344, w: 600, h: 149 },
+  orgText: [16, 368],
+  eks: { x: 236, y: 360, w: 352, h: 112 },
+  edges: [
+    { pts: [[96, 28], [135, 28]], delay: 0 },
+    { pts: [[132, 100], [232, 100], [232, 57]], delay: 0.05, label: ['assists'], at: [180, 88], anchor: 'middle' },
+    { pts: [[328, 28], [439, 28]], delay: 0.15, main: true, label: ['merge'], at: [384, 16], anchor: 'middle' },
+    { pts: [[464, 56], [464, 159]], delay: 0.3, main: true, label: ['pulls'], at: [474, 108] },
+    { pts: [[24, 216], [24, 255]], delay: 0.2, label: ['plan, apply'], at: [34, 236] },
+    { pts: [[24, 312], [24, 343]], delay: 0.35 },
+    { pts: [[260, 216], [260, 359]], delay: 0.4, label: ['admission'], at: [270, 280] },
+    { pts: [[464, 232], [464, 359]], delay: 0.45, main: true, label: ['applies, prunes,', 'fixes drift'], at: [474, 288] },
+    { pts: [[464, 478], [464, 535]], delay: 0.6, label: ['metrics, traces, logs'], at: [474, 514] },
+    { pts: [[440, 556], [317, 556]], delay: 0.75, label: ['pages on symptoms'], at: [378, 544], anchor: 'middle' },
+  ],
+  // From the middle of the PR, along the edges, into EKS. Nodes are drawn
+  // on top, so the dot only shows on the edges between them.
+  dot: { at: [232, 28], path: 'M0 0 H232 V392', dur: 1.5 },
+};
+
+const vertical: Layout = {
+  id: 'v',
+  size: [300, 818],
+  boxes: {
+    engineer: { x: 0, y: 8, w: 96, h: 40 },
+    claude: { x: 164, y: 0, w: 136, h: 56 },
+    pr: { x: 0, y: 96, w: 300, h: 56 },
+    git: { x: 0, y: 192, w: 140, h: 56 },
+    flux: { x: 0, y: 288, w: 140, h: 72 },
+    kyverno: { x: 164, y: 288, w: 136, h: 56 },
+    keda: { x: 24, y: 526, w: 116, h: 56 },
+    linkerd: { x: 152, y: 526, w: 124, h: 56 },
+    datadog: { x: 0, y: 662, w: 156, h: 40 },
+    gha: { x: 172, y: 662, w: 128, h: 56 },
+    oncall: { x: 0, y: 746, w: 80, h: 40 },
+    terraform: { x: 92, y: 762, w: 208, h: 56 },
+  },
+  org: { x: 0, y: 408, w: 300, h: 211 },
+  orgText: [36, 432],
+  eks: { x: 8, y: 488, w: 280, h: 110 },
+  edges: [
+    { pts: [[24, 48], [24, 95]], delay: 0 },
+    { pts: [[272, 56], [272, 95]], delay: 0.05, label: ['assists'], at: [262, 76], anchor: 'end' },
+    { pts: [[24, 152], [24, 191]], delay: 0.15, main: true, label: ['merge'], at: [34, 172] },
+    { pts: [[24, 248], [24, 287]], delay: 0.3, main: true, label: ['pulls'], at: [34, 268] },
+    { pts: [[24, 360], [24, 487]], delay: 0.45, main: true, label: ['applies, prunes,', 'fixes drift'], at: [34, 384] },
+    { pts: [[272, 344], [272, 487]], delay: 0.4, label: ['admission'], at: [262, 376], anchor: 'end' },
+    { pts: [[24, 604], [24, 661]], delay: 0.6, label: ['metrics, traces, logs'], at: [34, 640] },
+    { pts: [[272, 662], [272, 620]], delay: 0.35 },
+    { pts: [[24, 702], [24, 745]], delay: 0.75, label: ['pages on symptoms'], at: [34, 724] },
+    { pts: [[272, 762], [272, 719]], delay: 0.2, label: ['plan, apply'], at: [262, 740], anchor: 'end' },
+  ],
+  dot: { at: [24, 124], path: 'M0 0 V406', dur: 1 },
+};
+
+const layouts = [desktop, vertical];
+
+// Width of each linked label at 15px/500 Familjen Grotesk, for its underline.
+const underline: Record<string, number> = {
+  claude: 82.5, pr: 76.7, git: 18.2, flux: 27.2, kyverno: 90.9, keda: 35.9,
+  terraform: 65.8, org: 125.4, datadog: 134.8, oncall: 46.2,
+};
+
+// Edge label widths at 12px Familjen Grotesk, for the small Ink backgrounds.
+const labelWidth: Record<string, number> = {
+  assists: 35, merge: 33, pulls: 25, 'plan, apply': 56, admission: 53,
+  'applies, prunes,': 80, 'fixes drift': 47, 'metrics, traces, logs': 100, 'pages on symptoms': 102,
+};
+
+// Orthogonal polyline with softly rounded corners.
+function pathD(pts: Pt[], r = 6) {
+  let d = `M${pts[0][0]} ${pts[0][1]}`;
+  for (let i = 1; i < pts.length; i++) {
+    const [x, y] = pts[i];
+    if (i === pts.length - 1) { d += ` L${x} ${y}`; break; }
+    const [px, py] = pts[i - 1];
+    const [nx, ny] = pts[i + 1];
+    const ix = Math.sign(x - px), iy = Math.sign(y - py);
+    const ox = Math.sign(nx - x), oy = Math.sign(ny - y);
+    d += ` L${x - ix * r} ${y - iy * r} Q${x} ${y} ${x + ox * r} ${y + oy * r}`;
+  }
+  return d;
+}
+
+// The last two units of an edge carry the arrowhead, so it can appear
+// after the line has drawn in.
+function tipD(pts: Pt[]) {
+  const [x, y] = pts[pts.length - 1];
+  const [px, py] = pts[pts.length - 2];
+  const dx = Math.sign(x - px), dy = Math.sign(y - py);
+  return `M${x - dx * 2} ${y - dy * 2} L${x} ${y}`;
+}
+
+// Text baselines inside a box: 15px label, then 12px lines.
+function baselines(b: Box, n: number) {
+  if (n === 1) return [b.y + b.h / 2 + 5];
+  const out = [b.y + 23];
+  for (let i = 1; i < n; i++) out.push(out[i - 1] + (i === 1 ? 19 : 16));
+  return out;
+}
+
+function labelBox(e: Edge) {
+  const lines = e.label ?? [];
+  const [ax, cy] = e.at ?? [0, 0];
+  const w = Math.max(...lines.map((l) => labelWidth[l] ?? l.length * 6.5)) + 8;
+  const h = lines.length * 16 + 2;
+  const x = e.anchor === 'end' ? ax - w + 4 : e.anchor === 'middle' ? ax - w / 2 : ax - 4;
+  const ys = lines.map((_, i) => cy + 4 - (lines.length - 1) * 8 + i * 16);
+  return { x, y: cy - h / 2, w, h, ys, ax, anchor: e.anchor ?? 'start' };
+}
+
+const title = 'The platform I run';
+const desc =
+  'An engineer opens a pull request, with Claude Code and platform-skills assisting. Review and CI checks ' +
+  '(lint, policy, security scan) gate the merge into Git, the source of truth. Flux pulls from Git: ' +
+  'source-controller fetches a GitRepository and kustomize-controller applies the Kustomization to the EKS ' +
+  'clusters, pruning what was removed and fixing drift. Kyverno and OPA policies check every change at ' +
+  'admission. In the clusters, KEDA scales workloads on events and Linkerd adds mTLS between services. ' +
+  'Terraform, run by GitHub Actions with OIDC and no static keys, manages the 40+ account AWS organisation ' +
+  'the clusters run in: landing zone, SCPs and account vending. Datadog and Dynatrace collect ' +
+  'metrics, traces and logs from the clusters and page on-call on symptoms.';
+---
+<figure class="sm">
+  {layouts.map((L) => {
+    const [w, h] = L.size;
+    const p = `sm${L.id}`;
+    const eks = L.eks;
+    const org = L.org;
+    const [ox, oy] = L.orgText;
+    return (
+      <svg
+        class={`sm-svg sm-${L.id}`}
+        viewBox={`-4 -4 ${w + 8} ${h + 8}`}
+        width={w + 8}
+        height={h + 8}
+        role="group"
+        aria-labelledby={`${p}title`}
+        aria-describedby={`${p}desc`}
+      >
+        <title id={`${p}title`}>{title}</title>
+        <desc id={`${p}desc`}>{desc}</desc>
+        <defs>
+          <marker id={`${p}arrow`} viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+            <path class="ah" d="M0 1 L10 5 L0 9 Z" />
+          </marker>
+          <marker id={`${p}arrowmain`} viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto">
+            <path class="ah ah-main" d="M0 1 L10 5 L0 9 Z" />
+          </marker>
+        </defs>
+
+        <g aria-hidden="true">
+          <rect class="org" x={org.x} y={org.y} width={org.w} height={org.h} rx="12" />
+
+          {L.edges.map((e) => {
+            const lb = e.label ? labelBox(e) : null;
+            return (
+              <g class={e.main ? 'edge main' : 'edge'} style={`--d:${e.delay}s`}>
+                <path class="e" d={pathD(e.pts)} pathLength="1" />
+                <path class="tip" d={tipD(e.pts)} marker-end={`url(#${p}${e.main ? 'arrowmain' : 'arrow'})`} />
+                {lb && (
+                  <g class="el">
+                    <rect class="lbg" x={lb.x} y={lb.y} width={lb.w} height={lb.h} rx="3" />
+                    {e.label!.map((t, i) => (
+                      <text class="elt" x={lb.ax} y={lb.ys[i]} text-anchor={lb.anchor}>{t}</text>
+                    ))}
+                  </g>
+                )}
+              </g>
+            );
+          })}
+
+          <circle class="dot" cx={L.dot.at[0]} cy={L.dot.at[1]} r="4">
+            <animateMotion id={`${p}run`} path={L.dot.path} begin="1.3s" dur={`${L.dot.dur}s`} fill="freeze" />
+          </circle>
+
+          <rect class="eks-ghost" x={eks.x + 5} y={eks.y + 5} width={eks.w} height={eks.h} rx="10" />
+          <rect class="eks" x={eks.x} y={eks.y} width={eks.w} height={eks.h} rx="10" />
+          <rect class="eks-flash" x={eks.x} y={eks.y} width={eks.w} height={eks.h} rx="10" opacity="0">
+            <animate attributeName="opacity" values="0;1;0" keyTimes="0;0.2;1" dur="1s" begin={`${p}run.end`} />
+          </rect>
+          <text class="lbl" x={eks.x + 16} y={eks.y + 24}>EKS clusters</text>
+
+          {plain.map((id) => {
+            const b = L.boxes[id];
+            const part = parts[id];
+            const ys = baselines(b, part.lines.length);
+            return (
+              <g>
+                <rect class="box" x={b.x} y={b.y} width={b.w} height={b.h} rx="8" />
+                {part.lines.map((l, i) => <text class={l.c} x={b.x + 12} y={ys[i]}>{l.t}</text>)}
+              </g>
+            );
+          })}
+        </g>
+
+        {linked.map((id) => {
+          if (id === 'org') {
+            const hit = { x: ox - 8, y: oy - 20, w: 210, h: 64 };
+            return (
+              <a href={POST.vending} class="lnk lnk-org" aria-label="AWS Organizations, 40+ accounts: account vending in minutes">
+                <rect class="ring" x={hit.x - 2} y={hit.y - 2} width={hit.w + 4} height={hit.h + 4} rx="8" />
+                <rect class="hit" x={hit.x} y={hit.y} width={hit.w} height={hit.h} rx="6" />
+                <text class="lbl" x={ox} y={oy}>AWS Organizations</text>
+                <line class="ul" x1={ox} y1={oy + 3.5} x2={ox + underline.org} y2={oy + 3.5} />
+                <text class="lbl lbl-2" x={ox} y={oy + 19}>40+ accounts</text>
+                <text class="note" x={ox} y={oy + 38}>landing zone, SCPs, account vending</text>
+              </a>
+            );
+          }
+          const b = L.boxes[id];
+          const part = parts[id];
+          const ys = baselines(b, part.lines.length);
+          return (
+            <a href={part.href} class="lnk" aria-label={part.aria}>
+              <rect class="ring" x={b.x - 4} y={b.y - 4} width={b.w + 8} height={b.h + 8} rx="11" />
+              <rect class={part.amber ? 'box amber' : 'box'} x={b.x} y={b.y} width={b.w} height={b.h} rx="8" />
+              {part.lines.map((l, i) => <text class={l.c} x={b.x + 12} y={ys[i]}>{l.t}</text>)}
+              <line class="ul" x1={b.x + 12} y1={ys[0] + 3.5} x2={b.x + 12 + underline[id]} y2={ys[0] + 3.5} />
+            </a>
+          );
+        })}
+      </svg>
+    );
+  })}
+  <figcaption>The platform I run. Underlined parts link to how I built them.</figcaption>
+</figure>
+
+<style>
+  .sm {
+    --ink: #080810;
+    --slate: #10141f;
+    --line: #26304a;
+    --paper: #e9edf5;
+    --fog: #a3adc2;
+    --signal: #00b4d8;
+    --amber: #f5a524;
+    /* Line is 1.5:1 on Ink: fine for box outlines, too faint for arrows.
+       Edges use a lifted Line that clears 3:1. */
+    --edge: #56617f;
+
+    container: sysmap / inline-size;
+    width: 100%;
+    margin: 0;
+  }
+
+  .sm-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    font-family: 'Familjen Grotesk Variable', system-ui, sans-serif;
+  }
+  .sm-d { max-width: 680px; }
+  .sm-v { display: none; max-width: 380px; }
+
+  /* Narrow column or phone: the tall layout keeps text at 12px and up. */
+  @container sysmap (max-width: 459px) {
+    .sm-d { display: none; }
+    .sm-v { display: block; }
+  }
+
+  figcaption {
+    margin-top: 0.875rem;
+    max-width: 680px;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--fog);
+  }
+
+  /* Text */
+  .lbl { font-size: 15px; font-weight: 500; fill: var(--paper); }
+  .lbl-2 { font-weight: 400; }
+  .note, .elt { font-size: 12px; font-weight: 400; fill: var(--fog); }
+  .code {
+    font-family: 'Fira Code', ui-monospace, monospace;
+    font-size: 12px;
+    fill: var(--fog);
+    font-variant-ligatures: none;
+  }
+
+  /* Shapes */
+  .box { fill: var(--slate); stroke: var(--line); stroke-width: 1.25; transition: stroke 150ms ease; }
+  .box.amber { stroke: var(--amber); }
+  .org { fill: none; stroke: var(--line); stroke-width: 1.25; stroke-dasharray: 4 5; transition: stroke 150ms ease; }
+  .eks { fill: #0b0e16; stroke: var(--line); stroke-width: 1.25; }
+  .eks-ghost { fill: var(--ink); stroke: var(--line); stroke-width: 1.25; }
+  .eks-flash { fill: none; stroke: var(--signal); stroke-width: 1.5; }
+  .hit { fill: var(--ink); fill-opacity: 0; }
+
+  .e { fill: none; stroke: var(--edge); stroke-width: 1.25; }
+  .main .e { stroke: var(--signal); stroke-width: 2; }
+  .tip { fill: none; stroke: none; }
+  .ah { fill: var(--edge); }
+  .ah-main { fill: var(--signal); }
+  .lbg { fill: var(--ink); }
+  .dot { fill: var(--signal); stroke: var(--ink); stroke-width: 2; }
+
+  /* Links: a quiet underline at rest; Signal on hover and focus. The
+     underline is drawn, because SVG text ignores text-decoration-color. */
+  .lnk { cursor: pointer; }
+  .ul { stroke: var(--fog); stroke-opacity: 0.45; stroke-width: 1; transition: stroke 150ms ease, stroke-opacity 150ms ease; }
+  .lnk:hover .box,
+  .lnk:focus-visible .box { stroke: var(--signal); }
+  .lnk:hover .ul,
+  .lnk:focus-visible .ul { stroke: var(--signal); stroke-opacity: 1; }
+  .sm-svg:has(.lnk-org:hover) .org,
+  .sm-svg:has(.lnk-org:focus-visible) .org { stroke: var(--signal); }
+
+  /* Focus: a drawn ring, since outlines on SVG links are unreliable. */
+  .lnk:focus-visible { outline: none; }
+  .ring { fill: none; stroke: var(--signal); stroke-width: 2; opacity: 0; }
+  .lnk:focus-visible .ring { opacity: 1; }
+
+  /* Motion: only when the visitor hasn't asked for less. */
+  .dot,
+  .eks-flash { display: none; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .e {
+      stroke-dasharray: 1 1;
+      animation: sysmap-draw 500ms cubic-bezier(0.33, 0, 0.2, 1) var(--d) both;
+    }
+    .tip { animation: sysmap-fade 120ms linear calc(var(--d) + 420ms) both; }
+    .el { animation: sysmap-fade 300ms ease-out calc(var(--d) + 300ms) both; }
+    .dot,
+    .eks-flash { display: inline; }
+  }
+
+  @keyframes sysmap-draw {
+    from { stroke-dashoffset: 1; }
+    to { stroke-dashoffset: 0; }
+  }
+  @keyframes sysmap-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @media (forced-colors: active) {
+    .ring { stroke: Highlight; }
+    .lnk:hover .box,
+    .lnk:focus-visible .box { stroke: Highlight; }
+  }
+</style>
