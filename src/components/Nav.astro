@@ -1,4 +1,7 @@
 ---
+import ChatIcon from './ChatIcon.astro';
+import { whatsappLink } from '../lib/whatsapp';
+
 const links = [
   { href: '#about',      label: 'About' },
   { href: '#build',      label: 'What I do' },
@@ -28,9 +31,11 @@ const links = [
     </ul>
 
     <div class="flex items-center gap-3">
-      <a href="https://wa.me/46730787990" target="_blank" rel="noopener noreferrer"
-         class="hidden lg:inline-flex items-center whitespace-nowrap text-[0.78rem] font-semibold px-3.5 py-1.5 rounded-[6px] border border-cyan/50 text-cyan hover:border-cyan hover:bg-cyan/10 transition-colors duration-150">
-        Let's talk
+      <!-- Shown at every width, so WhatsApp is one tap away on phones too -->
+      <a href={whatsappLink()} target="_blank" rel="noopener noreferrer"
+         class="inline-flex items-center gap-1.5 whitespace-nowrap text-[0.78rem] font-semibold px-3 py-1.5 rounded-[6px] border border-cyan/50 text-cyan hover:border-cyan hover:bg-cyan/10 transition-colors duration-150">
+        <ChatIcon size={15} />
+        <span><span class="hidden sm:inline">Chat on </span>WhatsApp</span>
       </a>
 
       <button id="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu"
@@ -60,9 +65,10 @@ const links = [
       ))}
     </ul>
     <div class="wrap">
-      <a href="https://wa.me/46730787990" target="_blank" rel="noopener noreferrer"
-         class="mt-8 inline-flex items-center px-5 py-2.5 rounded-[6px] border border-cyan/50 text-cyan font-semibold hover:border-cyan hover:bg-cyan/10 transition-colors duration-150">
-        Let's talk
+      <a href={whatsappLink()} target="_blank" rel="noopener noreferrer"
+         class="mt-8 inline-flex items-center gap-2 px-5 py-2.5 rounded-[6px] border border-cyan/50 text-cyan font-semibold hover:border-cyan hover:bg-cyan/10 transition-colors duration-150">
+        <ChatIcon size={18} />
+        Chat on WhatsApp
       </a>
     </div>
   </div>

@@ -1,4 +1,7 @@
 ---
+import ChatIcon from './ChatIcon.astro';
+import { whatsappLink } from '../lib/whatsapp';
+
 const fieldClass = 'w-full bg-[color:var(--bg)] border border-[color:var(--hairline)] rounded-md px-4 py-3 text-[0.95rem] text-[color:var(--text)] placeholder:text-[color:var(--text-3)] focus:border-cyan transition-colors';
 const labelClass = 'block text-sm font-medium mb-2';
 const footLink = 'underline decoration-[color:var(--hairline)] underline-offset-4 hover:text-cyan hover:decoration-cyan transition-colors';
@@ -23,12 +26,25 @@ const footLink = 'underline decoration-[color:var(--hairline)] underline-offset-
       </header>
 
       <div class="section-body">
+        <div class="card p-6 md:p-8 mb-12">
+          <h3 class="text-[1.0625rem] font-semibold tracking-tight">Chat on WhatsApp</h3>
+          <p class="mt-2 text-(--text-2) max-w-[52ch]">
+            The quickest way to reach me. The button opens WhatsApp with a short hello
+            that you can change before you send it.
+          </p>
+          <a href={whatsappLink()} target="_blank" rel="noopener noreferrer"
+             class="btn btn-primary mt-5 w-full sm:w-auto">
+            <ChatIcon size={18} />
+            Open WhatsApp
+          </a>
+        </div>
+
         <h3 class="text-[1.0625rem] font-semibold tracking-tight mb-4">Reach me directly</h3>
         <dl class="meta">
           <dt>Email</dt>
           <dd><a href="mailto:nitin.solna@gmail.com" class="link">nitin.solna@gmail.com</a></dd>
           <dt>WhatsApp</dt>
-          <dd><a href="https://wa.me/46730787990" target="_blank" rel="noopener noreferrer" class="link">+46 730 787 990</a></dd>
+          <dd><a href={whatsappLink()} target="_blank" rel="noopener noreferrer" class="link">+46 730 787 990</a></dd>
           <dt>LinkedIn</dt>
           <dd><a href="https://www.linkedin.com/in/nitinjain999/" target="_blank" rel="noopener noreferrer" class="link">linkedin.com/in/nitinjain999</a></dd>
           <dt>GitHub</dt>
@@ -83,8 +99,14 @@ const footLink = 'underline decoration-[color:var(--hairline)] underline-offset-
                       class="btn btn-primary w-full sm:w-auto disabled:opacity-50 disabled:cursor-not-allowed">
                 <span id="submit-label">Send message</span>
               </button>
-              <p id="form-status" class="text-sm" role="status" aria-live="polite"></p>
+              <!-- Takes what's typed above into WhatsApp; without JavaScript it opens the plain hello -->
+              <a id="contact-whatsapp" href={whatsappLink()} target="_blank" rel="noopener noreferrer"
+                 class="btn btn-ghost w-full sm:w-auto">
+                <ChatIcon size={18} />
+                Send on WhatsApp instead
+              </a>
             </div>
+            <p id="form-status" class="text-sm" role="status" aria-live="polite"></p>
           </form>
         </div>
       </div>
@@ -95,6 +117,7 @@ const footLink = 'underline decoration-[color:var(--hairline)] underline-offset-
         <li>Stockholm, Sweden</li>
         <li><a href="mailto:nitin.solna@gmail.com" class={footLink}>nitin.solna@gmail.com</a></li>
         <li><a href="tel:+46730787990" class={footLink}>+46 730 787 990</a></li>
+        <li><a href={whatsappLink()} target="_blank" rel="noopener noreferrer" class={footLink}>WhatsApp</a></li>
         <li><a href="https://github.com/nitinjain999" target="_blank" rel="noopener" class={footLink}>GitHub</a></li>
         <li><a href="https://www.linkedin.com/in/nitinjain999/" target="_blank" rel="noopener" class={footLink}>LinkedIn</a></li>
       </ul>
@@ -110,8 +133,23 @@ const footLink = 'underline decoration-[color:var(--hairline)] underline-offset-
 </section>
 
 <script>
+  import { whatsappLink, whatsappMessage } from '../lib/whatsapp';
+
   function init() {
     const form = document.getElementById('contact-form') as HTMLFormElement | null;
+    const wa = document.getElementById('contact-whatsapp') as HTMLAnchorElement | null;
+
+    // Put the form's words into the WhatsApp link just before it opens.
+    // Nothing is sent anywhere until the visitor presses send in WhatsApp.
+    if (form && wa && !wa.dataset.bound) {
+      wa.dataset.bound = '1';
+      wa.addEventListener('click', () => {
+        const value = (name: string) =>
+          (form.elements.namedItem(name) as HTMLInputElement | HTMLTextAreaElement | null)?.value ?? '';
+        wa.href = whatsappLink(whatsappMessage(value('name'), value('topic'), value('message')));
+      });
+    }
+
     const submit = document.getElementById('contact-submit') as HTMLButtonElement | null;
     const label = document.getElementById('submit-label');
     const status = document.getElementById('form-status');
