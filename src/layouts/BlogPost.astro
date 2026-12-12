@@ -55,10 +55,15 @@ const formattedDate = date.toLocaleDateString('en-GB', {
       {image && (
         <figure class="mb-12 -mx-4 md:-mx-24">
           <img src={image} alt={imageAlt} class="w-full h-auto rounded-xl border border-(--hairline)" loading="eager" />
+          {image.endsWith('.svg') && (
+            <figcaption class="mt-3 px-4 md:px-24 text-sm">
+              <a href={image} class="link">Open full size</a>
+            </figcaption>
+          )}
         </figure>
       )}
 
-      <div class="prose prose-invert max-w-none prose-a:text-cyan prose-headings:text-(--text) prose-headings:tracking-tight prose-code:before:content-none prose-code:after:content-none prose-img:rounded-xl prose-img:border prose-img:border-(--hairline) prose-pre:border prose-pre:border-(--hairline)">
+      <div class="prose prose-invert max-w-none prose-a:text-cyan prose-headings:text-(--text) prose-headings:tracking-tight prose-code:before:content-none prose-code:after:content-none prose-code:wrap-anywhere prose-figcaption:text-sm prose-img:rounded-xl prose-img:border prose-img:border-(--hairline) prose-pre:border prose-pre:border-(--hairline)">
         <slot />
       </div>
 
