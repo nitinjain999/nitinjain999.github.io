@@ -1,82 +1,78 @@
 ---
+const fieldClass = 'w-full bg-white/[0.04] border border-white/12 rounded-lg px-4 py-3 text-sm text-white placeholder-white/30 focus:outline-none focus:border-cyan/50 transition-colors';
+const labelClass = 'block text-sm text-white/70 mb-2';
 ---
-<section id="contact" class="relative py-28 px-6 overflow-hidden">
-  <div class="glow-blob w-[500px] h-[400px] bg-cyan/8 -bottom-20 right-0" style="position:absolute;"></div>
+<section id="contact" class="section">
+  <div class="max-w-3xl mx-auto">
+    <p class="eyebrow mb-3">Contact</p>
+    <h2 class="section-title mb-5">Get in touch</h2>
+    <div class="space-y-4 text-white/70 leading-relaxed mb-10">
+      <p>
+        I'm open to new projects. I can help with EKS, Terraform, GitOps, security guardrails
+        and AWS landing zones, or review a platform you already run and tell you what I'd
+        change.
+      </p>
+      <p>
+        Write a few lines about your setup and the problem. I read every message and reply
+        myself. If you're hiring, the same form works, or you can find me on
+        <a href="https://www.linkedin.com/in/nitinjain999/" target="_blank" rel="noopener" class="link">LinkedIn</a>.
+      </p>
+    </div>
 
-  <div class="relative max-w-3xl mx-auto">
-    <div class="contact-card opacity-0 relative overflow-hidden rounded-3xl border border-white/8 bg-white/[0.03] p-10 md:p-14">
-      <!-- Gradient border shimmer -->
-      <div class="absolute inset-0 rounded-3xl pointer-events-none"
-           style="background: linear-gradient(135deg, rgba(0,180,216,0.06) 0%, transparent 50%, rgba(99,102,241,0.06) 100%);"></div>
-
-      <div class="text-center mb-10">
-        <p class="eyebrow mb-4">Let's work together</p>
-        <h2 class="section-title mb-5">
-          Have a platform <span class="grad-text">challenge?</span>
-        </h2>
-        <p class="text-white/50 leading-relaxed max-w-lg mx-auto text-base">
-          Most cloud platforms are unnecessarily complex. Manual processes, undocumented
-          systems, 3am alerts — that's an engineering failure, not bad luck. I fix it.
-          EKS, Terraform, GitOps, security, architecture. Hard problems only.
-        </p>
-      </div>
-
-      <!-- Contact form — powered by Web3Forms -->
-      <!-- Replace YOUR_ACCESS_KEY with the key emailed to you from web3forms.com -->
+    <div class="card p-6 md:p-10">
+      <!-- Contact form, sent through Web3Forms -->
       <form id="contact-form"
             action="https://api.web3forms.com/submit"
             method="POST"
-            class="space-y-4 text-left">
+            class="space-y-5 text-left">
 
         <input type="hidden" name="access_key" value="ca1827cc-b7b0-45cd-9177-e53cb4042c5a" />
         <input type="hidden" name="subject" value="New message from nitinjain999.github.io" />
         <input type="checkbox" name="botcheck" class="hidden" style="display:none;" />
 
-        <div class="grid sm:grid-cols-2 gap-4">
+        <div class="grid sm:grid-cols-2 gap-5">
           <div>
-            <label for="contact-name" class="block text-xs font-mono text-white/40 mb-2 tracking-wider uppercase">Name</label>
+            <label for="contact-name" class={labelClass}>Name</label>
             <input id="contact-name" type="text" name="name" required
                    placeholder="Your name"
-                   class="w-full bg-white/[0.04] border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder-white/20 focus:outline-none focus:border-cyan/40 focus:bg-white/[0.06] transition-all duration-200" />
+                   class={fieldClass} />
           </div>
           <div>
-            <label for="contact-email" class="block text-xs font-mono text-white/40 mb-2 tracking-wider uppercase">Email</label>
+            <label for="contact-email" class={labelClass}>Email</label>
             <input id="contact-email" type="email" name="email" required
                    placeholder="you@company.com"
-                   class="w-full bg-white/[0.04] border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder-white/20 focus:outline-none focus:border-cyan/40 focus:bg-white/[0.06] transition-all duration-200" />
+                   class={fieldClass} />
           </div>
         </div>
 
         <div>
-          <label for="contact-subject" class="block text-xs font-mono text-white/40 mb-2 tracking-wider uppercase">What's the problem?</label>
+          <label for="contact-subject" class={labelClass}>What's it about?</label>
           <input id="contact-subject" type="text" name="topic"
-                 placeholder="EKS migration, Terraform refactor, platform strategy..."
-                 class="w-full bg-white/[0.04] border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder-white/20 focus:outline-none focus:border-cyan/40 focus:bg-white/[0.06] transition-all duration-200" />
+                 placeholder="For example, an EKS upgrade or a platform review"
+                 class={fieldClass} />
         </div>
 
         <div>
-          <label for="contact-message" class="block text-xs font-mono text-white/40 mb-2 tracking-wider uppercase">Details</label>
-          <textarea id="contact-message" name="message" required rows="4"
-                    placeholder="Tell me about your platform, the problem, and what you've tried..."
-                    class="w-full bg-white/[0.04] border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder-white/20 focus:outline-none focus:border-cyan/40 focus:bg-white/[0.06] transition-all duration-200 resize-none"></textarea>
+          <label for="contact-message" class={labelClass}>Message</label>
+          <textarea id="contact-message" name="message" required rows="5"
+                    placeholder="Your setup, the problem, and anything you've already tried"
+                    class={`${fieldClass} resize-y`}></textarea>
         </div>
 
-        <div class="flex flex-col sm:flex-row items-center gap-4 pt-2">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-4 pt-1">
           <button type="submit" id="contact-submit"
-                  class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-3.5 rounded-xl font-semibold text-sm text-black transition-all duration-200 hover:scale-105 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
-                  style="background: linear-gradient(135deg, #00B4D8, #6366f1);">
+                  class="btn btn-primary w-full sm:w-auto disabled:opacity-50 disabled:cursor-not-allowed">
             <span id="submit-label">Send message</span>
-            <svg id="submit-icon" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <svg id="submit-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </button>
-          <p id="form-status" class="text-sm font-mono"></p>
+          <p id="form-status" class="text-sm" role="status" aria-live="polite"></p>
         </div>
       </form>
-
     </div>
 
-    <div class="mt-14 pt-8 border-t border-white/6 flex flex-col md:flex-row justify-between items-center gap-4 text-white/30 text-xs font-mono">
+    <div class="mt-14 pt-8 border-t border-white/8 flex flex-col md:flex-row justify-between items-center gap-4 text-white/45 text-xs font-mono">
       <div class="flex flex-wrap gap-x-5 gap-y-2 justify-center md:justify-start items-center">
-        <span>📍 Stockholm, Sweden</span>
+        <span>Stockholm, Sweden</span>
         <a href="mailto:nitin.solna@gmail.com" class="hover:text-cyan transition-colors">nitin.solna@gmail.com</a>
         <a href="tel:+46730787990"             class="hover:text-cyan transition-colors">+46 730 787 990</a>
         <a href="https://github.com/nitinjain999" target="_blank" rel="noopener" class="hover:text-cyan transition-colors">GitHub</a>
@@ -88,20 +84,7 @@
 </section>
 
 <script>
-  import { gsap } from 'gsap';
-  import { ScrollTrigger } from 'gsap/ScrollTrigger';
-
-  let ctx: gsap.Context | undefined;
-
   function init() {
-    ctx?.revert();
-    ctx = gsap.context(() => {
-      gsap.registerPlugin(ScrollTrigger);
-      gsap.fromTo('.contact-card',
-        { opacity: 0, y: 40 },
-        { opacity: 1, y: 0, duration: 0.7, scrollTrigger: { trigger: '#contact', start: 'top 80%' } });
-    });
-
     const form = document.getElementById('contact-form') as HTMLFormElement | null;
     const submit = document.getElementById('contact-submit') as HTMLButtonElement | null;
     const label = document.getElementById('submit-label');
@@ -128,9 +111,9 @@
 
         if (data.success) {
           form.reset();
-          label.textContent = 'Sent!';
-          status.textContent = 'Message received. I will get back to you shortly.';
-          status.className = 'text-sm font-mono text-cyan/80';
+          label.textContent = 'Sent';
+          status.textContent = "Thanks, I've got your message and will reply soon.";
+          status.className = 'text-sm text-cyan';
         } else {
           throw new Error('non-ok');
         }
@@ -138,8 +121,8 @@
         label.textContent = 'Send message';
         if (icon) icon.style.display = '';
         submit.disabled = false;
-        status.textContent = 'Something went wrong. Try emailing nitin.solna@gmail.com directly.';
-        status.className = 'text-sm font-mono text-red-400/80';
+        status.textContent = "That didn't go through. Please email me at nitin.solna@gmail.com instead.";
+        status.className = 'text-sm text-red-400';
       }
     });
   }

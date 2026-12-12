@@ -7,6 +7,8 @@ interface Props {
   date: Date;
   tags?: string[];
   ogImage?: string;
+  image?: string;
+  imageAlt?: string;
 }
 
 const {
@@ -15,36 +17,57 @@ const {
   date,
   tags = [],
   ogImage,
+  image,
+  imageAlt = '',
 } = Astro.props;
 
-const formattedDate = date.toLocaleDateString('en-US', {
-  year: 'numeric',
-  month: 'long',
+const formattedDate = date.toLocaleDateString('en-GB', {
   day: 'numeric',
+  month: 'long',
+  year: 'numeric',
 });
 ---
-<Base title={title} description={description} ogImage={ogImage}>
-  <article class="max-w-2xl mx-auto px-4 py-16">
-    <header class="mb-10">
-      <h1 class="text-3xl font-bold tracking-tight mb-3">{title}</h1>
-      <div class="flex items-center gap-4 text-sm text-white/50">
-        <time datetime={date.toISOString()}>{formattedDate}</time>
-        {tags.length > 0 && (
-          <div class="flex flex-wrap gap-2">
-            {tags.map((tag) => (
-              <span class="px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-xs">
-                {tag}
-              </span>
-            ))}
-          </div>
+<Base title={`${title} · Nitin Jain`} description={description} ogImage={ogImage}>
+  <main class="section">
+    <article class="mx-auto max-w-2xl">
+      <nav class="flex items-center gap-5 mb-12 font-mono text-sm" aria-label="Breadcrumb">
+        <a href="/" class="link">← Home</a>
+        <a href="/blog" class="link">All writing</a>
+      </nav>
+
+      <header class="mb-10">
+        <h1 class="section-title mb-4">{title}</h1>
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-white/50">
+          <time datetime={date.toISOString()} class="font-mono">{formattedDate}</time>
+          {tags.length > 0 && (
+            <ul class="flex flex-wrap gap-2" aria-label="Tags">
+              {tags.map((tag) => (
+                <li class="tag">{tag}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+        {description && (
+          <p class="section-lede mt-5">{description}</p>
         )}
-      </div>
-      {description && (
-        <p class="mt-4 text-white/60 text-base leading-relaxed">{description}</p>
+      </header>
+
+      {image && (
+        <figure class="mb-12 -mx-4 md:-mx-24">
+          <img src={image} alt={imageAlt} class="w-full h-auto rounded-xl border border-white/8" loading="eager" />
+        </figure>
       )}
-    </header>
-    <div class="prose prose-invert prose-cyan max-w-none">
-      <slot />
-    </div>
-  </article>
+
+      <div class="prose prose-invert max-w-none prose-a:text-cyan prose-headings:text-white prose-headings:tracking-tight prose-img:rounded-xl prose-img:border prose-img:border-white/10 prose-pre:border prose-pre:border-white/10">
+        <slot />
+      </div>
+
+      <footer class="mt-16 pt-8 border-t border-white/8 text-white/65 leading-relaxed">
+        <p>
+          If you'd like to talk about this post or your own platform, you can reach me through the
+          <a href="/#contact" class="link">contact form</a>.
+        </p>
+      </footer>
+    </article>
+  </main>
 </Base>

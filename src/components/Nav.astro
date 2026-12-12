@@ -1,24 +1,25 @@
 ---
 const links = [
   { href: '#about',      label: 'About' },
-  { href: '#build',      label: 'Build' },
+  { href: '#build',      label: 'What I do' },
+  { href: '#stories',    label: 'Stories' },
   { href: '#experience', label: 'Experience' },
-  { href: '#opensource', label: 'OSS' },
+  { href: '#opensource', label: 'Open source' },
   { href: '#blog',       label: 'Writing' },
-  { href: '#human',      label: 'Beyond' },
+  { href: '#human',      label: 'Life' },
   { href: '#contact',    label: 'Contact' },
 ];
 ---
-<nav id="nav" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300">
-  <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
-    <a href="#hero" class="font-mono font-bold text-base tracking-widest grad-text hover:opacity-80 transition-opacity">NJ</a>
+<nav id="nav" aria-label="Main" class="fixed top-0 left-0 right-0 z-50 transition-colors duration-300">
+  <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between gap-4">
+    <a href="#hero" class="font-mono font-bold text-base tracking-widest text-white hover:text-cyan transition-colors">NJ</a>
 
-    <!-- Desktop links -->
-    <ul class="hidden md:flex items-center gap-1">
+    <!-- Full link list from lg up; hamburger below that -->
+    <ul class="hidden lg:flex items-center gap-0.5">
       {links.map(l => (
         <li>
           <a href={l.href}
-             class="nav-link relative text-xs font-medium text-white/45 hover:text-white transition-colors duration-200 px-3 py-2 rounded-lg hover:bg-white/5">
+             class="nav-link whitespace-nowrap text-xs font-medium text-white/55 hover:text-white transition-colors duration-200 px-2.5 xl:px-3 py-2 rounded-lg hover:bg-white/5">
             {l.label}
           </a>
         </li>
@@ -27,14 +28,13 @@ const links = [
 
     <div class="flex items-center gap-3">
       <a href="https://wa.me/46730787990" target="_blank" rel="noopener noreferrer"
-         class="hidden md:inline-flex items-center gap-1.5 text-xs font-mono px-4 py-2 rounded-lg border border-cyan/30 text-cyan hover:bg-cyan/8 hover:border-cyan/60 transition-all duration-200">
-        <span class="w-1.5 h-1.5 rounded-full bg-cyan animate-pulse"></span>
+         class="hidden lg:inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-mono px-4 py-2 rounded-lg border border-cyan/30 text-cyan hover:bg-cyan/8 hover:border-cyan/60 transition-colors duration-200">
+        <span class="w-1.5 h-1.5 rounded-full bg-cyan" aria-hidden="true"></span>
         Let's talk
       </a>
 
-      <!-- Hamburger (mobile only) -->
-      <button id="nav-toggle" aria-label="Toggle menu" aria-expanded="false"
-              class="md:hidden flex flex-col justify-center items-center w-9 h-9 gap-1.5 rounded-lg hover:bg-white/8 transition-colors">
+      <button id="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu"
+              class="lg:hidden flex flex-col justify-center items-center w-9 h-9 gap-1.5 rounded-lg hover:bg-white/8 transition-colors">
         <span class="ham-line block w-5 h-0.5 bg-white/70 transition-all duration-300 origin-center"></span>
         <span class="ham-line block w-5 h-0.5 bg-white/70 transition-all duration-300"></span>
         <span class="ham-line block w-5 h-0.5 bg-white/70 transition-all duration-300 origin-center"></span>
@@ -43,21 +43,22 @@ const links = [
   </div>
 </nav>
 
-<!-- Mobile menu overlay -->
+<!-- Menu for small screens (hidden until the hamburger opens it) -->
 <div id="mobile-menu"
-     class="fixed inset-0 z-40 bg-background/95 backdrop-blur-xl flex flex-col items-center justify-center gap-6
-            opacity-0 pointer-events-none transition-all duration-300 md:hidden">
-  {links.map(l => (
-    <a href={l.href}
-       class="mobile-nav-link text-2xl font-semibold text-white/60 hover:text-white transition-colors duration-200 py-2">
-      {l.label}
+     class="fixed inset-0 z-40 bg-background/95 backdrop-blur-xl overflow-y-auto lg:hidden">
+  <div class="min-h-full flex flex-col items-center justify-center gap-2 px-6 py-20">
+    {links.map(l => (
+      <a href={l.href}
+         class="mobile-nav-link text-xl font-semibold text-white/70 hover:text-white transition-colors duration-200 py-2">
+        {l.label}
+      </a>
+    ))}
+    <a href="https://wa.me/46730787990" target="_blank" rel="noopener noreferrer"
+       class="mt-6 inline-flex items-center gap-2 px-6 py-3 rounded-xl border border-cyan/30 text-cyan font-mono text-sm hover:bg-cyan/8 transition-colors">
+      <span class="w-1.5 h-1.5 rounded-full bg-cyan" aria-hidden="true"></span>
+      Let's talk
     </a>
-  ))}
-  <a href="https://wa.me/46730787990" target="_blank" rel="noopener noreferrer"
-     class="mt-4 inline-flex items-center gap-2 px-6 py-3 rounded-xl border border-cyan/30 text-cyan font-mono text-sm hover:bg-cyan/8 transition-all">
-    <span class="w-1.5 h-1.5 rounded-full bg-cyan animate-pulse"></span>
-    Let's talk
-  </a>
+  </div>
 </div>
 
 <style>
@@ -67,61 +68,72 @@ const links = [
     -webkit-backdrop-filter: blur(20px);
     border-bottom: 1px solid rgba(255,255,255,0.05);
   }
-  nav.scrolled .nav-link.active {
-    color: #00B4D8;
-  }
+  .nav-link.active { color: #00B4D8; }
 
   #nav-toggle.open .ham-line:nth-child(1) { transform: translateY(8px) rotate(45deg); }
   #nav-toggle.open .ham-line:nth-child(2) { opacity: 0; transform: scaleX(0); }
   #nav-toggle.open .ham-line:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
 
+  /* visibility (not just opacity) keeps the closed menu's links out of the tab order */
+  #mobile-menu {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.25s, visibility 0.25s;
+  }
   #mobile-menu.open {
     opacity: 1;
-    pointer-events: auto;
+    visibility: visible;
   }
 </style>
 
 <script>
-  const nav    = document.getElementById('nav');
-  const toggle = document.getElementById('nav-toggle');
-  const menu   = document.getElementById('mobile-menu');
+  // Elements are looked up on every page load so the nav keeps working after
+  // ClientRouter navigations (e.g. back from a blog post).
+  function onScroll() {
+    document.getElementById('nav')?.classList.toggle('scrolled', window.scrollY > 40);
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
 
-  // Scroll → nav background
-  window.addEventListener('scroll', () => {
-    nav?.classList.toggle('scrolled', window.scrollY > 40);
-  }, { passive: true });
-
-  // Hamburger toggle
-  function toggleMenu(open: boolean) {
+  function setMenu(open: boolean) {
+    const toggle = document.getElementById('nav-toggle');
+    const menu   = document.getElementById('mobile-menu');
     toggle?.classList.toggle('open', open);
     menu?.classList.toggle('open', open);
     toggle?.setAttribute('aria-expanded', String(open));
+    toggle?.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
     document.body.style.overflow = open ? 'hidden' : '';
   }
 
-  toggle?.addEventListener('click', () => {
-    const isOpen = menu?.classList.contains('open');
-    toggleMenu(!isOpen);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') setMenu(false);
   });
 
-  // Close on link click
-  menu?.querySelectorAll('a').forEach(a => {
-    a.addEventListener('click', () => toggleMenu(false));
-  });
+  let observer: IntersectionObserver | undefined;
 
-  // Active nav link on scroll
-  document.addEventListener('astro:page-load', () => {
-    const sections  = document.querySelectorAll('section[id]');
-    const navLinks  = document.querySelectorAll('.nav-link');
-    const observer  = new IntersectionObserver((entries) => {
+  function init() {
+    onScroll();
+
+    const toggle = document.getElementById('nav-toggle');
+    const menu   = document.getElementById('mobile-menu');
+    if (toggle && !toggle.dataset.bound) {
+      toggle.dataset.bound = '1';
+      toggle.addEventListener('click', () => setMenu(!menu?.classList.contains('open')));
+      menu?.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+    }
+
+    // Highlight the link for the section in the middle of the screen.
+    observer?.disconnect();
+    const navLinks = document.querySelectorAll('.nav-link');
+    if (!navLinks.length) return;
+    observer = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          navLinks.forEach(l => l.classList.remove('active', '!text-cyan'));
-          document.querySelector(`.nav-link[href="#${entry.target.id}"]`)
-            ?.classList.add('active', '!text-cyan');
-        }
+        if (!entry.isIntersecting) return;
+        navLinks.forEach(l => l.classList.remove('active'));
+        document.querySelector(`.nav-link[href="#${entry.target.id}"]`)?.classList.add('active');
       });
-    }, { threshold: 0.15 });
-    sections.forEach(s => observer.observe(s));
-  });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    document.querySelectorAll('section[id]').forEach(s => observer?.observe(s));
+  }
+
+  document.addEventListener('astro:page-load', init);
 </script>

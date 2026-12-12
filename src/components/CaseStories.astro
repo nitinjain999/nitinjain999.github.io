@@ -1,9 +1,85 @@
 ---
-// Placeholder: replaced by Task 4 (three case stories from the design spec).
+// Three short case stories. Facts come only from the "Case stories" list in
+// docs/superpowers/specs/2026-12-12-site-humanise-design.md.
+type Story = {
+  title: string;
+  context: string;
+  problem: string;
+  did: string;
+  changed: string;
+  tags: string[];
+};
+
+const stories: Story[] = [
+  {
+    title: 'Getting kubectl out of production',
+    context: 'ATG · 2019 to 2021',
+    problem:
+      'Teams were moving off legacy infrastructure onto OpenShift 3, and changes went into the clusters by hand with kubectl.',
+    did:
+      'I set up FluxCD so Git held the cluster state and Flux applied it, and built CI/CD from commit to cluster with quality and security gates. I also rolled out Dynatrace for full-stack monitoring and SLOs. To help teams self-serve, I ran workshops and paired with developers.',
+    changed:
+      'Manual kubectl applies in production stopped, and the betting and racing workloads held 99.999% uptime.',
+    tags: ['OpenShift 3', 'FluxCD', 'CI/CD', 'Dynatrace'],
+  },
+  {
+    title: 'New AWS accounts in minutes',
+    context: 'Landing zone · 40+ AWS accounts',
+    problem: 'Getting a new AWS account in the organisation meant raising a ticket.',
+    did:
+      'I built the landing zone in Terraform: Control Tower, AWS Organizations and SCPs, and Transit Gateway for networking. I turned on Security Hub, GuardDuty and Config rules for the whole organisation and used OIDC instead of static keys.',
+    changed: 'A new account now arrives in minutes through Terraform account vending.',
+    tags: ['Terraform', 'Control Tower', 'Transit Gateway', 'OIDC'],
+  },
+  {
+    title: 'Cloud bills for three Nordic enterprises',
+    context: 'AWS · Senior TAM · 2021 to 2023',
+    problem:
+      'As a technical account manager at AWS, I looked after three Nordic enterprises in logistics, telecom and gaming. All three ran critical workloads on AWS, so any cut to the bill had to leave performance alone.',
+    did:
+      'I ran FinOps programmes covering rightsizing, Savings Plans, Reserved Instance strategy and Compute Optimizer, and paired them with Well-Architected reviews and remediation roadmaps.',
+    changed:
+      'Annual costs came down without giving up performance, and the engineering leads adopted the roadmaps.',
+    tags: ['FinOps', 'Savings Plans', 'Compute Optimizer', 'Well-Architected'],
+  },
+];
+
+const parts: { label: string; key: 'problem' | 'did' | 'changed' }[] = [
+  { label: 'The problem', key: 'problem' },
+  { label: 'What I did', key: 'did' },
+  { label: 'What changed', key: 'changed' },
+];
 ---
 <section id="stories" class="section">
   <div class="wrap">
     <p class="eyebrow mb-3">Case stories</p>
-    <h2 class="section-title">Case stories</h2>
+    <h2 class="section-title mb-4">A few problems I've worked on</h2>
+    <p class="section-lede mb-12">
+      Three pieces of platform and cloud work, in a bit more detail than a CV has room for.
+    </p>
+
+    <div class="flex flex-col gap-6">
+      {stories.map((s) => (
+        <article class="card p-6 md:p-8">
+          <header>
+            <h3 class="text-lg md:text-xl font-semibold tracking-tight text-white">{s.title}</h3>
+            <p class="mt-1 font-mono text-xs text-white/50">{s.context}</p>
+          </header>
+
+          <dl class="mt-6 grid gap-6 border-t border-white/8 pt-6 lg:grid-cols-3 lg:gap-8">
+            {parts.map((p) => (
+              <div>
+                <dt class="mb-2 font-mono text-[0.7rem] uppercase tracking-[0.12em] text-white/50">{p.label}</dt>
+                <dd class="text-[0.95rem] leading-relaxed text-white/75">{s[p.key]}</dd>
+              </div>
+            ))}
+          </dl>
+
+          <ul class="mt-6 flex flex-wrap gap-2" aria-label="Tools used">
+            {s.tags.map((t) => <li class="tag">{t}</li>)}
+          </ul>
+        </article>
+      ))}
+    </div>
   </div>
 </section>

@@ -9,6 +9,9 @@ const blog = defineCollection({
     description: z.string(),
     tags: z.array(z.string()),
     draft: z.boolean().default(false),
+    // Optional lead diagram: shown at the top of the post and on the homepage card.
+    image: z.string().optional(),
+    imageAlt: z.string().optional(),
   }),
 });
 
