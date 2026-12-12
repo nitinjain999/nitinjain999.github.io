@@ -28,7 +28,8 @@ const formattedDate = date.toLocaleDateString('en-GB', {
   year: 'numeric',
 });
 ---
-<Base title={`${title} | Nitin Jain`} description={description} ogImage={ogImage}>
+<Base title={`${title} | Nitin Jain`} description={description} ogImage={ogImage}
+      ogCard={ogImage ? 'summary_large_image' : 'summary'}>
   <main id="main" class="section">
     <article class="mx-auto max-w-2xl">
       <nav class="flex items-center gap-5 mb-12 text-sm" aria-label="Breadcrumb">
