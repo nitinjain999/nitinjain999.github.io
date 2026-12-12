@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1200 690" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="gitops-flow-title gitops-flow-desc" id="gitops-flow-root">
+        <title id="gitops-flow-title">GitOps with Flux: the only write path into production</title>
+        <desc id="gitops-flow-desc">A developer's pull request passes review and CI gates, merges to Git, Flux source-controller fetches it and kustomize-controller applies, prunes, health-checks and corrects drift in the production cluster; an audited break-glass path is the only human write access, and a direct kubectl apply is refused by RBAC.</desc>
+        <defs>
+      <style>#gitops-flow-root { font-family: Inter, 'Helvetica Neue', Arial, sans-serif; color: #e6e6ef; }
+      #gitops-flow-root .diagram-container { width: 100%; overflow-x: auto; }
+      @media print {
+#gitops-flow-root .diagram-container { overflow-x: visible; }
+}</style>
+          <marker id="gitops-flow-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#9a9ab0"/></marker>
+          <marker id="gitops-flow-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#00B4D8"/></marker>
+          <marker id="gitops-flow-arrow-amber" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#F5A524"/></marker>
+        </defs>
+
+        <rect width="100%" height="100%" fill="#0b0b14"/>
+
+        <!-- Zone: production cluster -->
+        <rect x="420" y="200" width="760" height="392" rx="8" fill="#e6e6ef" stroke="#2a2a3a" stroke-width="1" stroke-dasharray="6,4" fill-opacity="0.02"/>
+        <rect x="436" y="190" width="360" height="20" rx="2" fill="#0b0b14"/>
+        <text x="444" y="205" fill="#9a9ab0" font-size="14" font-family="'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" letter-spacing="0.06em">PRODUCTION CLUSTER · HUMANS READ-ONLY</text>
+
+        <!-- Arrows (drawn before nodes) -->
+        <!-- Developer -> review -->
+        <line x1="240" y1="96" x2="339" y2="96" stroke="#00B4D8" stroke-width="1.6" marker-end="url(#gitops-flow-arrow-accent)"/>
+        <!-- Review -> Git -->
+        <line x1="700" y1="96" x2="839" y2="96" stroke="#00B4D8" stroke-width="1.6" marker-end="url(#gitops-flow-arrow-accent)"/>
+        <rect x="740" y="66" width="60" height="20" rx="2" fill="#0b0b14"/>
+        <text x="770" y="81" fill="#9a9ab0" font-size="14" font-family="'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle" letter-spacing="0.06em">MERGE</text>
+        <!-- Git -> source-controller -->
+        <line x1="1000" y1="144" x2="1000" y2="255" stroke="#00B4D8" stroke-width="1.6" marker-end="url(#gitops-flow-arrow-accent)"/>
+        <rect x="928" y="162" width="64" height="20" rx="2" fill="#0b0b14"/>
+        <text x="960" y="177" fill="#9a9ab0" font-size="14" font-family="'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle" letter-spacing="0.06em">FETCH</text>
+        <!-- source-controller -> kustomize-controller -->
+        <line x1="1000" y1="352" x2="1000" y2="447" stroke="#00B4D8" stroke-width="1.6" marker-end="url(#gitops-flow-arrow-accent)"/>
+        <rect x="904" y="390" width="88" height="20" rx="2" fill="#0b0b14"/>
+        <text x="948" y="405" fill="#9a9ab0" font-size="14" font-family="'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle" letter-spacing="0.06em">ARTIFACT</text>
+        <!-- kustomize-controller -> workloads: apply -->
+        <line x1="840" y1="482" x2="701" y2="482" stroke="#00B4D8" stroke-width="1.6" marker-end="url(#gitops-flow-arrow-accent)"/>
+        <rect x="710" y="452" width="120" height="20" rx="2" fill="#0b0b14"/>
+        <text x="770" y="467" fill="#9a9ab0" font-size="14" font-family="'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">APPLY + PRUNE</text>
+        <!-- workloads -> kustomize-controller: drift loop -->
+        <line x1="700" y1="530" x2="839" y2="530" stroke="#9a9ab0" stroke-width="1.4" stroke-dasharray="5,4" marker-end="url(#gitops-flow-arrow)"/>
+        <rect x="720" y="540" width="100" height="20" rx="2" fill="#0b0b14"/>
+        <text x="770" y="555" fill="#9a9ab0" font-size="14" font-family="'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">DRIFT · 10M</text>
+        <!-- kubectl apply: blocked at the boundary -->
+        <line x1="300" y1="336" x2="404" y2="336" stroke="#EF4444" stroke-width="1.6"/>
+        <line x1="408" y1="320" x2="408" y2="352" stroke="#EF4444" stroke-width="3"/>
+        <rect x="308" y="306" width="92" height="20" rx="2" fill="#0b0b14"/>
+        <text x="354" y="321" fill="#EF4444" font-size="14" font-family="'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">FORBIDDEN</text>
+        <!-- break-glass: audited JIT access -->
+        <line x1="300" y1="508" x2="459" y2="508" stroke="#F5A524" stroke-width="1.6" stroke-dasharray="6,4" marker-end="url(#gitops-flow-arrow-amber)"/>
+        <rect x="328" y="478" width="104" height="20" rx="2" fill="#0b0b14"/>
+        <text x="380" y="493" fill="#F5A524" font-size="14" font-family="'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">JIT ACCESS</text>
+
+        <!-- Nodes -->
+        <!-- Developer -->
+        <rect x="40" y="48" width="200" height="96" rx="6" fill="#0b0b14"/>
+        <rect x="40" y="48" width="200" height="96" rx="6" fill="#12121f" stroke="#2a2a3a" stroke-width="1"/>
+        <text x="140" y="92" fill="#e6e6ef" font-size="18" font-weight="600" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">Developer</text>
+        <text x="140" y="118" fill="#9a9ab0" font-size="14" font-family="'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">opens a PR</text>
+
+        <!-- Review + CI gates (approval step: amber) -->
+        <rect x="340" y="48" width="360" height="96" rx="6" fill="#0b0b14"/>
+        <rect x="340" y="48" width="360" height="96" rx="6" fill="#12121f" stroke="#F5A524" stroke-width="1.2"/>
+        <text x="520" y="92" fill="#e6e6ef" font-size="18" font-weight="600" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">PR review + CI gates</text>
+        <text x="520" y="118" fill="#9a9ab0" font-size="14" font-family="'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">lint · policy · security scan</text>
+
+        <!-- Git (focal) -->
+        <rect x="840" y="48" width="320" height="96" rx="6" fill="#0b0b14"/>
+        <rect x="840" y="48" width="320" height="96" rx="6" fill="#00b4d8" stroke="#00B4D8" stroke-width="1.4" fill-opacity="0.08"/>
+        <text x="1000" y="92" fill="#e6e6ef" font-size="18" font-weight="600" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">Git repository</text>
+        <text x="1000" y="118" fill="#9a9ab0" font-size="14" font-family="'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">main = desired state</text>
+
+        <!-- source-controller -->
+        <rect x="840" y="256" width="320" height="96" rx="6" fill="#0b0b14"/>
+        <rect x="840" y="256" width="320" height="96" rx="6" fill="#12121f" stroke="#2a2a3a" stroke-width="1"/>
+        <text x="1000" y="300" fill="#e6e6ef" font-size="18" font-weight="600" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">source-controller</text>
+        <text x="1000" y="326" fill="#9a9ab0" font-size="14" font-family="'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">GitRepository · 1m</text>
+
+        <!-- kustomize-controller (focal) -->
+        <rect x="840" y="448" width="320" height="112" rx="6" fill="#0b0b14"/>
+        <rect x="840" y="448" width="320" height="112" rx="6" fill="#00b4d8" stroke="#00B4D8" stroke-width="1.4" fill-opacity="0.08"/>
+        <text x="1000" y="486" fill="#e6e6ef" font-size="18" font-weight="600" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">kustomize-controller</text>
+        <text x="1000" y="512" fill="#9a9ab0" font-size="14" font-family="'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">apply · prune · health checks</text>
+        <text x="1000" y="536" fill="#9a9ab0" font-size="14" font-family="'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">Kustomization · 10m</text>
+
+        <!-- Workloads -->
+        <rect x="460" y="448" width="240" height="112" rx="6" fill="#0b0b14"/>
+        <rect x="460" y="448" width="240" height="112" rx="6" fill="#12121f" stroke="#2a2a3a" stroke-width="1"/>
+        <text x="580" y="496" fill="#e6e6ef" font-size="18" font-weight="600" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">Workloads</text>
+        <text x="580" y="522" fill="#9a9ab0" font-size="14" font-family="'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">prod namespaces</text>
+
+        <!-- kubectl apply (blocked) -->
+        <rect x="40" y="288" width="260" height="96" rx="6" fill="#0b0b14"/>
+        <rect x="40" y="288" width="260" height="96" rx="6" fill="#ef4444" stroke="#EF4444" stroke-width="1.2" fill-opacity="0.06"/>
+        <text x="170" y="332" fill="#e6e6ef" font-size="18" font-weight="600" font-family="'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">kubectl apply</text>
+        <text x="170" y="358" fill="#9a9ab0" font-size="14" font-family="'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">humans: view role</text>
+
+        <!-- Break-glass (human step: amber) -->
+        <rect x="40" y="456" width="260" height="112" rx="6" fill="#0b0b14"/>
+        <rect x="40" y="456" width="260" height="112" rx="6" fill="#f5a524" stroke="#F5A524" stroke-width="1.2" fill-opacity="0.06"/>
+        <text x="170" y="494" fill="#e6e6ef" font-size="18" font-weight="600" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">Break-glass</text>
+        <text x="170" y="520" fill="#9a9ab0" font-size="14" font-family="'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">on-call · JIT · audited</text>
+        <text x="170" y="544" fill="#9a9ab0" font-size="14" font-family="'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">suspend, fix, PR</text>
+
+        <!-- Legend -->
+        <line x1="40" y1="616" x2="1160" y2="616" stroke="#2a2a3a" stroke-width="1"/>
+        <line x1="40" y1="652" x2="78" y2="652" stroke="#00B4D8" stroke-width="1.6" marker-end="url(#gitops-flow-arrow-accent)"/>
+        <text x="92" y="657" fill="#9a9ab0" font-size="14" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Git to cluster</text>
+        <line x1="260" y1="652" x2="298" y2="652" stroke="#9a9ab0" stroke-width="1.4" stroke-dasharray="5,4" marker-end="url(#gitops-flow-arrow)"/>
+        <text x="312" y="657" fill="#9a9ab0" font-size="14" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">drift correction</text>
+        <line x1="500" y1="652" x2="538" y2="652" stroke="#F5A524" stroke-width="1.6" stroke-dasharray="6,4" marker-end="url(#gitops-flow-arrow-amber)"/>
+        <text x="552" y="657" fill="#9a9ab0" font-size="14" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">human approval or break-glass</text>
+        <line x1="840" y1="652" x2="872" y2="652" stroke="#EF4444" stroke-width="1.6"/>
+        <line x1="876" y1="642" x2="876" y2="662" stroke="#EF4444" stroke-width="3"/>
+        <text x="892" y="657" fill="#9a9ab0" font-size="14" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">refused by RBAC</text>
+      </svg>

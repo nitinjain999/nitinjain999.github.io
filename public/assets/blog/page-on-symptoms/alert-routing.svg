@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1200 660" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="alert-routing-title alert-routing-desc" id="alert-routing-root">
+        <title id="alert-routing-title">Alert routing: page on symptoms, send causes to a channel</title>
+        <desc id="alert-routing-desc">Latency and error signals feed an SLO burn-rate evaluation that pages on-call only on a fast burn of the error budget, while slow burns and cause signals such as saturation, a disk at 80% or a single pod restart go to a team channel or ticket.</desc>
+        <defs>
+      <style>#alert-routing-root { font-family: Inter, 'Helvetica Neue', Arial, sans-serif; color: #e6e6ef; }
+      #alert-routing-root .diagram-container { width: 100%; overflow-x: auto; }
+      @media print {
+#alert-routing-root .diagram-container { overflow-x: visible; }
+}</style>
+          <marker id="alert-routing-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#9a9ab0"/></marker>
+          <marker id="alert-routing-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#00B4D8"/></marker>
+        </defs>
+
+        <rect width="100%" height="100%" fill="#0b0b14"/>
+
+        <!-- Zones -->
+        <rect x="24" y="64" width="336" height="232" rx="8" fill="#e6e6ef" stroke="#2a2a3a" stroke-width="1" stroke-dasharray="6,4" fill-opacity="0.02"/>
+        <rect x="40" y="54" width="240" height="20" rx="2" fill="#0b0b14"/>
+        <text x="48" y="69" fill="#9a9ab0" font-size="14" font-family="'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" letter-spacing="0.06em">SYMPTOMS · USERS FEEL IT</text>
+
+        <rect x="24" y="328" width="336" height="232" rx="8" fill="#e6e6ef" stroke="#2a2a3a" stroke-width="1" stroke-dasharray="6,4" fill-opacity="0.02"/>
+        <rect x="40" y="318" width="84" height="20" rx="2" fill="#0b0b14"/>
+        <text x="48" y="333" fill="#9a9ab0" font-size="14" font-family="'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" letter-spacing="0.06em">CAUSES</text>
+
+        <!-- Arrows (drawn before nodes) -->
+        <line x1="340" y1="142" x2="439" y2="142" stroke="#9a9ab0" stroke-width="1.4" marker-end="url(#alert-routing-arrow)"/>
+        <line x1="340" y1="238" x2="439" y2="238" stroke="#9a9ab0" stroke-width="1.4" marker-end="url(#alert-routing-arrow)"/>
+        <!-- fast burn -> page -->
+        <line x1="760" y1="160" x2="879" y2="160" stroke="#00B4D8" stroke-width="2" marker-end="url(#alert-routing-arrow-accent)"/>
+        <rect x="772" y="130" width="96" height="20" rx="2" fill="#0b0b14"/>
+        <text x="820" y="145" fill="#00B4D8" font-size="14" font-family="'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">FAST BURN</text>
+        <!-- slow burn -> channel -->
+        <path d="M 760,240 H 1004 Q 1012,240 1012,248 V 343" fill="none" stroke="#9a9ab0" stroke-width="1.4" marker-end="url(#alert-routing-arrow)"/>
+        <rect x="1020" y="284" width="96" height="20" rx="2" fill="#0b0b14"/>
+        <text x="1068" y="299" fill="#9a9ab0" font-size="14" font-family="'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">SLOW BURN</text>
+        <!-- causes -> channel -->
+        <line x1="340" y1="406" x2="879" y2="406" stroke="#9a9ab0" stroke-width="1.4" marker-end="url(#alert-routing-arrow)"/>
+        <line x1="340" y1="502" x2="879" y2="502" stroke="#9a9ab0" stroke-width="1.4" marker-end="url(#alert-routing-arrow)"/>
+
+        <!-- Nodes: symptoms -->
+        <rect x="44" y="104" width="296" height="76" rx="6" fill="#0b0b14"/>
+        <rect x="44" y="104" width="296" height="76" rx="6" fill="#12121f" stroke="#2a2a3a" stroke-width="1"/>
+        <text x="192" y="138" fill="#e6e6ef" font-size="18" font-weight="600" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">Latency</text>
+        <text x="192" y="162" fill="#9a9ab0" font-size="14" font-family="'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">p99 at the edge</text>
+
+        <rect x="44" y="200" width="296" height="76" rx="6" fill="#0b0b14"/>
+        <rect x="44" y="200" width="296" height="76" rx="6" fill="#12121f" stroke="#2a2a3a" stroke-width="1"/>
+        <text x="192" y="234" fill="#e6e6ef" font-size="18" font-weight="600" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">Errors</text>
+        <text x="192" y="258" fill="#9a9ab0" font-size="14" font-family="'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">5xx and failed requests</text>
+
+        <!-- Nodes: causes -->
+        <rect x="44" y="368" width="296" height="76" rx="6" fill="#0b0b14"/>
+        <rect x="44" y="368" width="296" height="76" rx="6" fill="#12121f" stroke="#2a2a3a" stroke-width="1"/>
+        <text x="192" y="402" fill="#e6e6ef" font-size="18" font-weight="600" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">Saturation</text>
+        <text x="192" y="426" fill="#9a9ab0" font-size="14" font-family="'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">CPU, memory, queues</text>
+
+        <rect x="44" y="464" width="296" height="76" rx="6" fill="#0b0b14"/>
+        <rect x="44" y="464" width="296" height="76" rx="6" fill="#12121f" stroke="#2a2a3a" stroke-width="1"/>
+        <text x="192" y="498" fill="#e6e6ef" font-size="18" font-weight="600" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">Single-host causes</text>
+        <text x="192" y="522" fill="#9a9ab0" font-size="14" font-family="'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">disk at 80%, pod restart</text>
+
+        <!-- SLO burn-rate evaluation -->
+        <rect x="440" y="112" width="320" height="160" rx="6" fill="#0b0b14"/>
+        <rect x="440" y="112" width="320" height="160" rx="6" fill="#12121f" stroke="#2a2a3a" stroke-width="1"/>
+        <text x="600" y="146" fill="#e6e6ef" font-size="18" font-weight="600" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">SLO burn rate</text>
+        <text x="600" y="174" fill="#9a9ab0" font-size="14" font-family="'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">99.9% over 30 days</text>
+        <text x="600" y="198" fill="#9a9ab0" font-size="14" font-family="'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">page: 14.4× · 1h and 5m</text>
+        <text x="600" y="222" fill="#9a9ab0" font-size="14" font-family="'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">page: 6× · 6h and 30m</text>
+        <text x="600" y="246" fill="#9a9ab0" font-size="14" font-family="'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">ticket: slower burns</text>
+
+        <!-- Page on-call (focal) -->
+        <rect x="880" y="112" width="280" height="96" rx="6" fill="#0b0b14"/>
+        <rect x="880" y="112" width="280" height="96" rx="6" fill="#00b4d8" stroke="#00B4D8" stroke-width="1.4" fill-opacity="0.08"/>
+        <text x="1020" y="156" fill="#e6e6ef" font-size="18" font-weight="600" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">Page on-call</text>
+        <text x="1020" y="182" fill="#9a9ab0" font-size="14" font-family="'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">customer impact, now</text>
+
+        <!-- Team channel or ticket -->
+        <rect x="880" y="344" width="280" height="216" rx="6" fill="#0b0b14"/>
+        <rect x="880" y="344" width="280" height="216" rx="6" fill="#12121f" stroke="#2a2a3a" stroke-width="1"/>
+        <text x="1020" y="438" fill="#e6e6ef" font-size="18" font-weight="600" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">Team channel or ticket</text>
+        <text x="1020" y="464" fill="#9a9ab0" font-size="14" font-family="'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">read in work hours</text>
+        <text x="1020" y="488" fill="#9a9ab0" font-size="14" font-family="'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">no phone call</text>
+
+        <!-- Legend -->
+        <line x1="40" y1="596" x2="1160" y2="596" stroke="#2a2a3a" stroke-width="1"/>
+        <line x1="40" y1="628" x2="78" y2="628" stroke="#00B4D8" stroke-width="2" marker-end="url(#alert-routing-arrow-accent)"/>
+        <text x="92" y="633" fill="#9a9ab0" font-size="14" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">pages a person: customer impact</text>
+        <line x1="420" y1="628" x2="458" y2="628" stroke="#9a9ab0" stroke-width="1.4" marker-end="url(#alert-routing-arrow)"/>
+        <text x="472" y="633" fill="#9a9ab0" font-size="14" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">channel or ticket: causes and slow burns</text>
+      </svg>
