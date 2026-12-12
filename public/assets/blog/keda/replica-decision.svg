@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1200 864" width="1200" height="864" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="replica-decision-title replica-decision-desc" id="replica-decision-root">
+        <title id="replica-decision-title">One HPA sync: three triggers to one replica count</title>
+        <desc id="replica-decision-desc">The Dynatrace, Prometheus (AMP) and Cron trigger values reach the HPA through the KEDA metrics server; the HPA works out replicas per metric, takes the largest, applies the stabilisation window, rate limits and min/max bounds, and scales the Deployment from 5 to 10 replicas.</desc>
+        <defs>
+      <style>#replica-decision-root { --color-paper:  #0b0b14;
+      --color-ink:    #e6e6ef;
+      --color-muted:  #9a9ab0;
+      --color-accent: #00B4D8;
+      --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --font-mono: 'Fira Code', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; }
+      #replica-decision-root { font-family: var(--font-sans); color: var(--color-ink); }
+      #replica-decision-root .diagram-container { width: 100%; overflow-x: auto; }
+      @media print {
+#replica-decision-root .diagram-container { overflow-x: visible; }
+}</style>
+          <marker id="replica-decision-arrow-accent" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><polygon points="0 0, 10 4, 0 8" fill="#00B4D8"/></marker>
+        </defs>
+
+        <!-- background -->
+        <rect width="100%" height="100%" fill="#0b0b14"/>
+
+        <!-- context line (the HTML h1 is dropped on SVG export) -->
+        <text x="32" y="52" fill="#9a9ab0" font-size="15" font-family="'Fira Code', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">nginx-keda-sample · running 5 replicas · minReplicaCount 1 · maxReplicaCount 10</text>
+
+        <!-- zones (drawn before arrows and nodes) -->
+        <rect x="32" y="88" width="1136" height="200" rx="8" fill="#e6e6ef" stroke="#2a2a3a" stroke-width="1.5" stroke-dasharray="6,4" fill-opacity="0.02"/>
+        <text x="56" y="118" fill="#9a9ab0" font-size="14" font-family="'Fira Code', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" letter-spacing="0.04em">KEDA METRICS SERVER · queries each scaler, serves external.metrics.k8s.io</text>
+
+        <rect x="32" y="344" width="1136" height="376" rx="8" fill="#e6e6ef" stroke="#2a2a3a" stroke-width="1.5" stroke-dasharray="6,4" fill-opacity="0.02"/>
+        <text x="56" y="702" fill="#9a9ab0" font-size="14" font-family="'Fira Code', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" letter-spacing="0.04em">HPA CONTROLLER (kube-controller-manager) · keda-hpa-nginx-keda-sample</text>
+
+        <!-- arrows: the main path, cyan -->
+        <line x1="232" y1="264" x2="232" y2="368" stroke="#00B4D8" stroke-width="1.6" marker-end="url(#replica-decision-arrow-accent)"/>
+        <line x1="600" y1="264" x2="600" y2="368" stroke="#00B4D8" stroke-width="1.6" marker-end="url(#replica-decision-arrow-accent)"/>
+        <line x1="968" y1="264" x2="968" y2="368" stroke="#00B4D8" stroke-width="1.6" marker-end="url(#replica-decision-arrow-accent)"/>
+        <line x1="320" y1="520" x2="320" y2="568" stroke="#00B4D8" stroke-width="1.6" marker-end="url(#replica-decision-arrow-accent)"/>
+        <line x1="584" y1="620" x2="616" y2="620" stroke="#00B4D8" stroke-width="1.6" marker-end="url(#replica-decision-arrow-accent)"/>
+        <line x1="880" y1="672" x2="880" y2="736" stroke="#00B4D8" stroke-width="1.6" marker-end="url(#replica-decision-arrow-accent)"/>
+
+        <!-- label for the scale call (beside the vertical segment, on a mask) -->
+        <rect x="892" y="680" width="132" height="20" rx="2" fill="#0f0f18"/>
+        <text x="958" y="695" fill="#00B4D8" font-size="14" font-family="'Fira Code', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" text-anchor="middle" letter-spacing="0.06em">UPDATE /SCALE</text>
+
+        <!-- trigger nodes -->
+        <rect x="56" y="136" width="352" height="128" rx="6" fill="#12121f" stroke="#2a2a3a" stroke-width="1.2"/>
+        <text x="76" y="172" fill="#e6e6ef" font-size="18" font-weight="600" font-family="'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif">Dynatrace trigger</text>
+        <text x="76" y="200" fill="#9a9ab0" font-size="14" font-family="'Fira Code', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">Metrics v2 API · metrics.read</text>
+        <text x="76" y="240" fill="#e6e6ef" font-size="15" font-family="'Fira Code', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">value 200 · threshold 10</text>
+
+        <rect x="424" y="136" width="352" height="128" rx="6" fill="#12121f" stroke="#2a2a3a" stroke-width="1.2"/>
+        <text x="444" y="172" fill="#e6e6ef" font-size="18" font-weight="600" font-family="'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif">Prometheus trigger</text>
+        <text x="444" y="200" fill="#9a9ab0" font-size="14" font-family="'Fira Code', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">AMP · SigV4 with the IRSA role</text>
+        <text x="444" y="240" fill="#e6e6ef" font-size="15" font-family="'Fira Code', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">value 200 · threshold 20</text>
+
+        <rect x="792" y="136" width="352" height="128" rx="6" fill="#12121f" stroke="#2a2a3a" stroke-width="1.2"/>
+        <text x="812" y="172" fill="#e6e6ef" font-size="18" font-weight="600" font-family="'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif">Cron trigger</text>
+        <text x="812" y="200" fill="#9a9ab0" font-size="14" font-family="'Fira Code', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">Mon–Fri 07:00–19:00, Stockholm</text>
+        <text x="812" y="240" fill="#e6e6ef" font-size="15" font-family="'Fira Code', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">in window · desiredReplicas 3</text>
+
+        <!-- per-metric + max node (focal) -->
+        <rect x="56" y="368" width="1088" height="152" rx="6" fill="#12121f" stroke="#00B4D8" stroke-width="1.6"/>
+        <text x="76" y="402" fill="#e6e6ef" font-size="18" font-weight="600" font-family="'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif">Each metric gets its own count: ceil(value / threshold). The largest wins.</text>
+        <text x="76" y="444" fill="#e6e6ef" font-size="16" font-family="'Fira Code', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">ceil(200 / 10) = 20</text>
+        <text x="444" y="444" fill="#e6e6ef" font-size="16" font-family="'Fira Code', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">ceil(200 / 20) = 10</text>
+        <text x="812" y="444" fill="#e6e6ef" font-size="16" font-family="'Fira Code', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">cron = 3</text>
+        <text x="76" y="492" fill="#00B4D8" font-size="18" font-weight="600" font-family="'Fira Code', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">max(20, 10, 3) = 20</text>
+        <text x="444" y="492" fill="#9a9ab0" font-size="15" font-family="'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif">A metric within 10% of its target keeps the current count.</text>
+
+        <!-- behaviour nodes -->
+        <rect x="56" y="568" width="528" height="104" rx="6" fill="#12121f" stroke="#2a2a3a" stroke-width="1.2"/>
+        <text x="76" y="600" fill="#e6e6ef" font-size="18" font-weight="600" font-family="'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif">Stabilisation window</text>
+        <text x="76" y="628" fill="#9a9ab0" font-size="14" font-family="'Fira Code', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">scale-up window 0s: 20 stands</text>
+        <text x="76" y="652" fill="#9a9ab0" font-size="14" font-family="'Fira Code', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">scale-down: highest count of the last 60s</text>
+
+        <rect x="616" y="568" width="528" height="104" rx="6" fill="#12121f" stroke="#2a2a3a" stroke-width="1.2"/>
+        <text x="636" y="600" fill="#e6e6ef" font-size="18" font-weight="600" font-family="'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif">Rate limits and min/max</text>
+        <text x="636" y="628" fill="#9a9ab0" font-size="14" font-family="'Fira Code', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">scale-up: max(+100%, +4 pods) per 15s: 5 → 10</text>
+        <text x="636" y="652" fill="#9a9ab0" font-size="14" font-family="'Fira Code', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">capped at maxReplicaCount: 10</text>
+
+        <!-- workload (outside the HPA zone) -->
+        <rect x="616" y="736" width="528" height="96" rx="6" fill="#12121f" stroke="#00B4D8" stroke-width="1.6"/>
+        <text x="636" y="772" fill="#e6e6ef" font-size="18" font-weight="600" font-family="'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif">Deployment nginx-keda-sample</text>
+        <text x="636" y="802" fill="#9a9ab0" font-size="14" font-family="'Fira Code', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace">replicas 5 → 10</text>
+
+        <!-- annotation -->
+        <text x="56" y="772" fill="#9a9ab0" font-size="15" font-style="italic" font-family="'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif">Outside 07:00–19:00 the cron trigger stops lifting the max,</text>
+        <text x="56" y="796" fill="#9a9ab0" font-size="15" font-style="italic" font-family="'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif">so minReplicaCount 1 is the only floor left.</text>
+      </svg>
