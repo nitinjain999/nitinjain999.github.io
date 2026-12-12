@@ -1,5 +1,5 @@
 ---
-import ChatIcon from './ChatIcon.astro';
+import WhatsAppGlyph from './WhatsAppGlyph.astro';
 import { whatsappLink } from '../lib/whatsapp';
 
 const fieldClass = 'w-full bg-[color:var(--bg)] border border-[color:var(--hairline)] rounded-md px-4 py-3 text-[0.95rem] text-[color:var(--text)] placeholder:text-[color:var(--text-3)] focus:border-cyan transition-colors';
@@ -34,7 +34,7 @@ const footLink = 'underline decoration-[color:var(--hairline)] underline-offset-
           </p>
           <a href={whatsappLink()} target="_blank" rel="noopener noreferrer"
              class="btn btn-primary mt-5 w-full sm:w-auto">
-            <ChatIcon size={18} />
+            <WhatsAppGlyph size={18} tone="black" />
             Open WhatsApp
           </a>
         </div>
@@ -102,7 +102,7 @@ const footLink = 'underline decoration-[color:var(--hairline)] underline-offset-
               <!-- Takes what's typed above into WhatsApp; without JavaScript it opens the plain hello -->
               <a id="contact-whatsapp" href={whatsappLink()} target="_blank" rel="noopener noreferrer"
                  class="btn btn-ghost w-full sm:w-auto">
-                <ChatIcon size={18} />
+                <WhatsAppGlyph size={18} tone="green" />
                 Send on WhatsApp instead
               </a>
             </div>

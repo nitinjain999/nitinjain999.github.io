@@ -1,5 +1,5 @@
 ---
-import ChatIcon from './ChatIcon.astro';
+import WhatsAppGlyph from './WhatsAppGlyph.astro';
 import { whatsappLink } from '../lib/whatsapp';
 
 const links = [
@@ -34,7 +34,7 @@ const links = [
       <!-- Shown at every width, so WhatsApp is one tap away on phones too -->
       <a href={whatsappLink()} target="_blank" rel="noopener noreferrer"
          class="inline-flex items-center gap-1.5 whitespace-nowrap text-[0.78rem] font-semibold px-3 py-1.5 rounded-[6px] border border-cyan/50 text-cyan hover:border-cyan hover:bg-cyan/10 transition-colors duration-150">
-        <ChatIcon size={15} />
+        <WhatsAppGlyph size={15} tone="green" />
         <span><span class="hidden sm:inline">Chat on </span>WhatsApp</span>
       </a>
 
@@ -67,7 +67,7 @@ const links = [
     <div class="wrap">
       <a href={whatsappLink()} target="_blank" rel="noopener noreferrer"
          class="mt-8 inline-flex items-center gap-2 px-5 py-2.5 rounded-[6px] border border-cyan/50 text-cyan font-semibold hover:border-cyan hover:bg-cyan/10 transition-colors duration-150">
-        <ChatIcon size={18} />
+        <WhatsAppGlyph size={18} tone="green" />
         Chat on WhatsApp
       </a>
     </div>
