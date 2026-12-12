@@ -2,8 +2,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import SystemMap from './SystemMap.astro';
+import ChatIcon from './ChatIcon.astro';
+import { whatsappLink } from '../lib/whatsapp';
 
-// Show "Download CV" only once a real CV is in place; until then, link to LinkedIn.
+// Show "Download CV" only once a real CV is in place.
 const cvPath = path.join(process.cwd(), 'public/assets/nitin-jain-cv.pdf');
 const hasCV = fs.existsSync(cvPath) && fs.statSync(cvPath).size > 0;
 
@@ -53,12 +55,13 @@ const stack = [
       </p>
 
       <div class="mt-8 flex flex-wrap gap-3">
-        <a href="#contact" class="btn btn-primary">Get in touch</a>
-        {hasCV ? (
-          <a href="/assets/nitin-jain-cv.pdf" download class="btn btn-ghost">Download CV</a>
-        ) : (
-          <a href="https://www.linkedin.com/in/nitinjain999/" target="_blank" rel="noopener"
-             class="btn btn-ghost">LinkedIn</a>
+        <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" class="btn btn-primary w-full sm:w-auto">
+          <ChatIcon size={18} />
+          Chat on WhatsApp
+        </a>
+        <a href="#contact" class="btn btn-ghost w-full sm:w-auto">Get in touch</a>
+        {hasCV && (
+          <a href="/assets/nitin-jain-cv.pdf" download class="btn btn-ghost w-full sm:w-auto">Download CV</a>
         )}
       </div>
 
