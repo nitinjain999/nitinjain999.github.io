@@ -7,9 +7,8 @@ html { scroll-behavior: smooth; }
 @theme {
   --color-background: #080810;
   --color-cyan: #00B4D8;
-  --color-indigo: #6366f1;
-  --font-family-sans: 'Inter', system-ui, sans-serif;
-  --font-family-mono: 'Fira Code', monospace;
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-mono: 'Fira Code', ui-monospace, monospace;
 }
 
 @layer base {

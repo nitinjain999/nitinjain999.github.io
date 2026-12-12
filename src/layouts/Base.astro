@@ -42,9 +42,6 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
     <ClientRouter />
   </head>
   <body class="bg-background text-white font-sans antialiased">
-    <!-- Scroll progress bar -->
-    <div id="scroll-progress" class="fixed top-0 left-0 h-[2px] z-[100] w-0 transition-none"
-         style="background: linear-gradient(90deg, #00B4D8, #6366f1);"></div>
     <slot />
 
     <!-- Visitor counter — bottom right -->
@@ -88,7 +85,6 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 <style is:global>
   :root {
     --cyan: #00B4D8;
-    --indigo: #6366f1;
     --bg: #080810;
   }
 
@@ -96,59 +92,80 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 
   ::selection { background: var(--cyan); color: #000; }
 
-  ::-webkit-scrollbar { width: 4px; }
-  ::-webkit-scrollbar-track { background: #080810; }
-  ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #00B4D8, #6366f1); border-radius: 2px; }
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 3px; }
 
-  /* Glass card */
-  .glass {
-    background: rgba(255,255,255,0.03);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(255,255,255,0.07);
-    border-radius: 16px;
-    transition: border-color 0.25s, box-shadow 0.25s, transform 0.25s;
-  }
-  .glass:hover {
-    border-color: rgba(0,180,216,0.25);
-    box-shadow: 0 0 32px rgba(0,180,216,0.08), 0 8px 32px rgba(0,0,0,0.4);
-    transform: translateY(-2px);
-  }
+  :focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; border-radius: 4px; }
 
-  /* Gradient text utility */
-  .grad-text {
-    background: linear-gradient(135deg, #00B4D8 0%, #6366f1 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
+  /* Shared building blocks for every section (see docs/superpowers/specs). */
+  .section { position: relative; padding: 5.5rem 1.5rem; }
+  @media (min-width: 768px) { .section { padding: 7rem 2rem; } }
 
-  /* Eyebrow label above section headings */
+  .wrap { max-width: 72rem; margin-inline: auto; }
+
+  /* Small mono label above a section heading */
   .eyebrow {
-    font-size: clamp(0.65rem, 0.9vw, 0.75rem);
-    font-family: 'Fira Code', monospace;
-    letter-spacing: 0.2em;
+    font-family: 'Fira Code', ui-monospace, monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: #00B4D8;
-    opacity: 0.8;
+    color: var(--cyan);
   }
 
-  /* Section heading standard */
   .section-title {
-    font-size: clamp(2rem, 4.5vw, 3rem);
-    font-weight: 800;
-    letter-spacing: -0.03em;
-    line-height: 1.1;
+    font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    color: #fff;
   }
 
-  /* Ambient glow blobs behind sections */
-  .glow-blob {
-    position: absolute;
-    border-radius: 50%;
-    filter: blur(80px);
-    pointer-events: none;
-    z-index: 0;
+  .section-lede {
+    color: rgba(255,255,255,0.62);
+    font-size: 1.05rem;
+    line-height: 1.7;
+    max-width: 40rem;
   }
+
+  .card {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+  }
+  a.card { transition: border-color 0.2s; }
+  a.card:hover { border-color: rgba(0,180,216,0.4); }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.4rem;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    line-height: 1.2;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+  }
+  .btn-primary { background: var(--cyan); color: #04121a; }
+  .btn-primary:hover { background: #3fcbe6; }
+  .btn-ghost { border: 1px solid rgba(255,255,255,0.2); color: rgba(255,255,255,0.88); }
+  .btn-ghost:hover { border-color: var(--cyan); color: #fff; }
+
+  .tag {
+    display: inline-block;
+    font-family: 'Fira Code', ui-monospace, monospace;
+    font-size: 0.72rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    border: 1px solid rgba(0,180,216,0.22);
+    color: rgba(0,180,216,0.9);
+    background: rgba(0,180,216,0.05);
+  }
+
+  .link { color: var(--cyan); text-underline-offset: 3px; }
+  .link:hover { text-decoration: underline; }
 
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
@@ -157,11 +174,3 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
     }
   }
 </style>
-
-<script>
-  const bar = document.getElementById('scroll-progress');
-  window.addEventListener('scroll', () => {
-    const pct = window.scrollY / (document.documentElement.scrollHeight - window.innerHeight) * 100;
-    if (bar) bar.style.width = pct + '%';
-  }, { passive: true });
-</script>
