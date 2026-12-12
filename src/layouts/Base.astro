@@ -1,8 +1,5 @@
 ---
-import '@fontsource/inter/400.css';
-import '@fontsource/inter/500.css';
-import '@fontsource/inter/600.css';
-import '@fontsource/inter/700.css';
+import '@fontsource-variable/familjen-grotesk';
 import '@fontsource/fira-code/400.css';
 import '@fontsource/fira-code/500.css';
 import '../styles/global.css';
@@ -84,19 +81,24 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 
 <style is:global>
   :root {
-    --cyan: #00B4D8;
-    --bg: #080810;
-    --surface: #0e0e18;
-    --raised: #12121f;
-    --hairline: rgba(255,255,255,0.08);
-    --text: #ececf1;
-    --text-2: rgba(255,255,255,0.70);
-    --text-3: rgba(255,255,255,0.55);
+    /* v3 palette: Ink, Slate, Line, Paper, Fog, Signal, Amber (see design spec) */
+    --cyan: #00B4D8;          /* Signal */
+    --bg: #080810;            /* Ink */
+    --surface: #10141F;       /* Slate */
+    --raised: #151A28;
+    --hairline: #26304A;      /* Line */
+    --text: #E9EDF5;          /* Paper */
+    --text-2: #C9D0DD;
+    --text-3: #A3ADC2;        /* Fog */
+    --amber: #F5A524;
     --ok: #3fb950;
+    --sans: 'Familjen Grotesk Variable', system-ui, sans-serif;
     --mono: 'Fira Code', ui-monospace, monospace;
   }
 
   html { background-color: var(--bg); }
+  body { color: var(--text); font-family: var(--sans); }
+  .tabular { font-variant-numeric: tabular-nums; }
 
   ::selection { background: var(--cyan); color: #000; }
 
@@ -125,38 +127,29 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
     .section-grid > .section-head { grid-column: span 4 / span 4; position: sticky; top: 6rem; align-self: start; }
     .section-grid > .section-body { grid-column: span 8 / span 8; min-width: 0; }
   }
-  .section-index {
-    display: block; margin-bottom: 0.75rem;
-    font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.12em; color: var(--text-3);
-  }
+  .section-index { display: none; }
   .section-head .eyebrow { display: block; margin-bottom: 0.5rem; }
   .section-head .section-lede { margin-top: 1rem; font-size: 1rem; }
 
   .display {
     font-size: clamp(2.75rem, 6vw, 4.5rem);
     font-weight: 700;
-    letter-spacing: -0.035em;
-    line-height: 1.02;
-    color: #fff;
+    letter-spacing: -0.04em;
+    line-height: 0.98;
+    color: var(--text);
   }
 
   .wrap { max-width: 72rem; margin-inline: auto; }
 
-  /* Small mono label above a section heading */
-  .eyebrow {
-    font-family: 'Fira Code', ui-monospace, monospace;
-    font-size: 0.75rem;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--cyan);
-  }
+  /* v3: no eyebrow labels. Kept as a quiet fallback in case one slips through. */
+  .eyebrow { font-size: 0.9rem; font-weight: 500; color: var(--text-3); }
 
   .section-title {
-    font-size: clamp(1.75rem, 3.5vw, 2.5rem);
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    line-height: 1.15;
-    color: #fff;
+    font-size: clamp(1.75rem, 3.2vw, 2.4rem);
+    font-weight: 650;
+    letter-spacing: -0.025em;
+    line-height: 1.12;
+    color: var(--text);
   }
 
   .section-lede {
@@ -169,7 +162,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
   .card {
     background: var(--surface);
     border: 1px solid var(--hairline);
-    border-radius: 12px;
+    border-radius: 10px;
   }
   a.card { transition: border-color 0.15s; }
   a.card:hover { border-color: rgba(0,180,216,0.4); }
@@ -178,8 +171,8 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 
   /* Mono key/value list: <dl class="meta"><dt>role</dt><dd>…</dd></dl> */
   .meta {
-    display: grid; grid-template-columns: max-content 1fr; gap: 0.45rem 1.25rem;
-    font-family: var(--mono); font-size: 0.82rem; line-height: 1.5;
+    display: grid; grid-template-columns: max-content 1fr; gap: 0.5rem 1.5rem;
+    font-size: 0.95rem; line-height: 1.5;
   }
   .meta dt { color: var(--text-3); }
   .meta dd { color: var(--text); margin: 0; }
@@ -203,8 +196,8 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    padding: 0.75rem 1.4rem;
-    border-radius: 10px;
+    padding: 0.75rem 1.3rem;
+    border-radius: 6px;
     font-weight: 600;
     font-size: 0.95rem;
     line-height: 1.2;
@@ -217,17 +210,20 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 
   .tag {
     display: inline-block;
-    font-family: 'Fira Code', ui-monospace, monospace;
-    font-size: 0.72rem;
-    padding: 0.2rem 0.6rem;
+    font-size: 0.82rem;
+    font-weight: 500;
+    padding: 0.22rem 0.7rem;
     border-radius: 999px;
-    border: 1px solid rgba(0,180,216,0.22);
-    color: rgba(0,180,216,0.9);
-    background: rgba(0,180,216,0.05);
+    border: 1px solid var(--hairline);
+    color: var(--text-2);
+    background: var(--surface);
   }
 
-  .link { color: var(--cyan); text-underline-offset: 3px; }
-  .link:hover { text-decoration: underline; }
+  .link {
+    color: var(--cyan); text-decoration: underline; text-decoration-thickness: 1px;
+    text-underline-offset: 3px; text-decoration-color: rgba(0,180,216,0.45);
+  }
+  .link:hover { text-decoration-color: currentColor; }
 
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {

@@ -7,7 +7,7 @@ html { scroll-behavior: smooth; }
 @theme {
   --color-background: #080810;
   --color-cyan: #00B4D8;
-  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-sans: 'Familjen Grotesk Variable', system-ui, sans-serif;
   --font-mono: 'Fira Code', ui-monospace, monospace;
 }
 
