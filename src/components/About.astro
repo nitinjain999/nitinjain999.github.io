@@ -87,8 +87,8 @@ const badges = [
             <li>
               <a href={b.href} target="_blank" rel="noopener noreferrer"
                  class="group flex h-full flex-col items-start gap-3">
-                <img src={b.img} alt="" width="64" height="64" loading="lazy"
-                     class="w-16 h-16 object-contain" />
+                <img src={b.img} alt="" height="64" loading="lazy"
+                     class="h-16 w-auto max-w-full object-contain" />
                 <span class="text-[0.85rem] leading-snug text-[var(--text-3)] underline decoration-[var(--hairline)] underline-offset-[3px] transition-colors duration-150 group-hover:text-[var(--text)] group-hover:decoration-[var(--cyan)]">{b.label}</span>
               </a>
             </li>

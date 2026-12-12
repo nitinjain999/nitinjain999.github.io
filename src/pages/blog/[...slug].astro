@@ -1,6 +1,8 @@
 ---
 import BlogPost from '../../layouts/BlogPost.astro';
 import { getCollection, render } from 'astro:content';
+import fs from 'node:fs';
+import path from 'node:path';
 
 export async function getStaticPaths() {
   const posts = await getCollection('blog', ({ data }) => !data.draft);
@@ -12,6 +14,10 @@ export async function getStaticPaths() {
 
 const { post } = Astro.props;
 const { Content } = await render(post);
+
+// A 1200x630 preview made from the post's diagram, if one has been generated.
+const ogFile = `/assets/og/${post.id}.png`;
+const ogImage = fs.existsSync(path.join(process.cwd(), 'public', ogFile)) ? ogFile : undefined;
 ---
 <BlogPost
   title={post.data.title}
@@ -20,6 +26,7 @@ const { Content } = await render(post);
   tags={post.data.tags}
   image={post.data.image}
   imageAlt={post.data.imageAlt}
+  ogImage={ogImage}
 >
   <Content />
 </BlogPost>
