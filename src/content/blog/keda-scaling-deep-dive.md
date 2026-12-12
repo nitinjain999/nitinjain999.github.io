@@ -111,7 +111,7 @@ spec:
 
 The Prometheus scaler no longer takes `metricName`, which my demo still set. KEDA generates metric names itself now.
 
-![The demo's ScaledObject, annotated: each field on the left (scaleTargetRef, minimum and maximum replicas, pollingInterval, cooldownPeriod, the HPA scale-down window and the Dynatrace, Prometheus and Cron triggers) is highlighted in turn, with a note on the right that explains what it does](/assets/blog/keda/keda-scaledobject-fields.svg)
+![The demo's ScaledObject, abridged and annotated: the manifest runs down the left, and beside each field a note on the right explains what it does. The notes cover the ScaledObject itself, scaleTargetRef, the minimum and maximum replicas, pollingInterval, cooldownPeriod (left unset), the HPA scale-down window, threshold and activationThreshold, and the Dynatrace, Prometheus on AMP and Cron triggers.](/assets/blog/keda/keda-scaledobject-fields.svg)
 
 ## From three metrics to one replica count
 
