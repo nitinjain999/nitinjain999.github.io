@@ -5,7 +5,7 @@ description: "What platform-skills is, why I wrote it, and what 2.0.0 changes: s
 tags: ["Claude Code", "MCP", "Platform engineering", "Open source", "Kubernetes"]
 draft: false
 image: /assets/blog/platform-skills-2-0/how-it-fits.svg
-imageAlt: "Flowchart of a request in Claude Code. A plain request is matched against skill descriptions, the right skill loads from the installed plugin (the full platform-skills plugin with 60 skills, or one of six directory plugins holding 54), collects evidence read-only, then shows its plan and asks before any commit, push, post or cluster change. Yes leads to a fix with validation and rollback; no leaves everything unchanged."
+imageAlt: "Flowchart of a request in a Claude Code session. A plain request is matched against skill descriptions, the right skill loads from the installed plugin (the full platform-skills plugin with 60 skills, or one of six directory plugins holding 54), and it collects evidence read-only from systems such as GitHub, Kubernetes, Flux and AWS. It then shows its plan and asks before any commit, push, post or cluster change. Yes leads to a fix with validation and rollback that changes those systems; no leaves everything unchanged."
 ---
 
 [platform-skills](https://github.com/nitinjain999/platform-skills) is my open-source handbook
